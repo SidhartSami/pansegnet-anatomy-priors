@@ -1,0 +1,28 @@
+{
+ "trainer": "nnTransUNetTrainerV2_AnatPrior_Smoke",
+ "task": "Task211_PancreasT1MRI_AnatPrior",
+ "output_folder": "/raid2/sidhart/pansegnet/smoke_results/nnUNet/3d_fullres/Task211_PancreasT1MRI_AnatPrior/nnTransUNetTrainerV2_AnatPrior_Smoke__nnUNetPlansv2.1/fold_0",
+ "init_seconds": 1.8,
+ "train_seconds": 81.2,
+ "peak_gpu_mem_mib": 12124,
+ "files": [
+  "batch_composition.jsonl",
+  "debug.json",
+  "loss_probe.json",
+  "model_final_checkpoint.model",
+  "model_final_checkpoint.model.pkl",
+  "progress.png",
+  "sampling_check.json",
+  "training_log_2026_11_19_23_18_43.txt"
+ ],
+ "final_checkpoint_exists": true,
+ "max_num_epochs": 1,
+ "num_batches_per_epoch": 20,
+ "num_classes": 15,
+ "patch_size": [
+  32,
+  224,
+  224
+ ],
+ "batch_size": 2
+}
