@@ -1,0 +1,10 @@
+*.nii
+*.nii.gz
+*.pth
+*.model
+*.npz
+*.pkl
+*.log
+__pycache__/
+.env
+*.key
