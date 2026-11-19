@@ -1,0 +1,14 @@
+patch_size                     SAME  Task210=[ 32 224 224] Task211=[ 32 224 224]
+batch_size                     SAME  Task210=2 Task211=2
+current_spacing                SAME  Task210=[4.39999437 1.09375    1.09375   ] Task211=[4.39999437 1.09375    1.09375   ]
+median_patient_size_in_voxels  SAME  Task210=[ 47 270 297] Task211=[ 47 270 297]
+num_pool_per_axis              SAME  Task210=[3, 5, 5] Task211=[3, 5, 5]
+pool_op_kernel_sizes           SAME  Task210=[[1, 2, 2], [1, 2, 2], [2, 2, 2], [2, 2, 2], [2, 2, 2]] Task211=[[1, 2, 2], [1, 2, 2], [2, 2, 2], [2, 2, 2], [2, 2, 2]]
+conv_kernel_sizes              SAME  Task210=[[1, 3, 3], [1, 3, 3], [3, 3, 3], [3, 3, 3], [3, 3, 3], [3,  Task211=[[1, 3, 3], [1, 3, 3], [3, 3, 3], [3, 3, 3], [3, 3, 3], [3, 
+do_dummy_2D_data_aug           SAME  Task210=True Task211=True
+normalization_schemes          SAME  OrderedDict([(0, 'nonCT')])
+use_mask_for_norm              SAME  OrderedDict([(0, False)])
+transpose_forward              SAME  [0, 1, 2]
+base_num_features              SAME  32
+conv_per_stage                 SAME  2
+num_classes Task210=1 Task211=14 | preprocessing wall time 22:45:00 -> 22:49:33 (4 min 33 s), 313 cases

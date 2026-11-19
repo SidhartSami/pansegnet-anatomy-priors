@@ -1,0 +1,67 @@
+{
+ "renderer": "v21",
+ "renderer_mode": "v2_1",
+ "k_per_case": 4,
+ "n_entries": 1000,
+ "cases": 250,
+ "fold0_train_only": true,
+ "target_spacing": [
+  4.399994373321533,
+  1.09375,
+  1.09375
+ ],
+ "dtype": "float16 [image, label]",
+ "config_hash": "e4d09a8a4e921d0aa25ad825f7291402",
+ "organ_correction": {
+  "pancreas": 1.007596578721464,
+  "liver": 1.013774654384721,
+  "spleen": 0.990220225380032,
+  "stomach": 0.9185820822913101,
+  "duodenum": 0.9355908090373865,
+  "kidney_left": 0.9850750591177844,
+  "kidney_right": 1.022533803818741,
+  "aorta": 1.0063902208499051,
+  "inferior_vena_cava": 1.0176573579787955,
+  "portal_vein_and_splenic_vein": 1.0978884646741494,
+  "adrenal_gland_left": 1.0280990130638021,
+  "adrenal_gland_right": 1.0839818951601514,
+  "small_bowel": 0.9426913261568284,
+  "colon": 0.9164270498768313
+ },
+ "bank_cases": 250,
+ "build_seconds": 756.5,
+ "entry_count": 1000,
+ "first_entries": [
+  {
+   "key": "MCF_0001__v21_k0",
+   "case": "MCF_0001",
+   "k": 0,
+   "seed": 12823,
+   "renderer": "v21",
+   "seconds": 3.63,
+   "image_mean": -3.514715274377522e-08,
+   "image_std": 0.9999998807907104
+  },
+  {
+   "key": "MCF_0001__v21_k1",
+   "case": "MCF_0001",
+   "k": 1,
+   "seed": 22823,
+   "renderer": "v21",
+   "seconds": 3.61,
+   "image_mean": -8.177294574807092e-08,
+   "image_std": 0.9999995231628418
+  },
+  {
+   "key": "MCF_0001__v21_k2",
+   "case": "MCF_0001",
+   "k": 2,
+   "seed": 32823,
+   "renderer": "v21",
+   "seconds": 3.68,
+   "image_mean": -6.797487230869592e-07,
+   "image_std": 0.9999999403953552
+  }
+ ],
+ "seconds_per_volume_mean": 3.962400000000002
+}

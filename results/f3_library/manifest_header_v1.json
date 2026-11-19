@@ -1,0 +1,52 @@
+{
+ "renderer": "v1",
+ "renderer_mode": "calibrated_v1",
+ "k_per_case": 4,
+ "n_entries": 1000,
+ "cases": 250,
+ "fold0_train_only": true,
+ "target_spacing": [
+  4.399994373321533,
+  1.09375,
+  1.09375
+ ],
+ "dtype": "float16 [image, label]",
+ "config_hash": "b8376d2b21f54e8c67010171131b7afe",
+ "organ_correction": {},
+ "bank_cases": 0,
+ "build_seconds": 459.0,
+ "entry_count": 1000,
+ "first_entries": [
+  {
+   "key": "MCF_0001__v1_k0",
+   "case": "MCF_0001",
+   "k": 0,
+   "seed": 12813,
+   "renderer": "v1",
+   "seconds": 2.43,
+   "image_mean": -9.248107062376221e-07,
+   "image_std": 1.0000001192092896
+  },
+  {
+   "key": "MCF_0001__v1_k1",
+   "case": "MCF_0001",
+   "k": 1,
+   "seed": 22813,
+   "renderer": "v1",
+   "seconds": 2.39,
+   "image_mean": -4.873580792263965e-07,
+   "image_std": 0.9999996423721313
+  },
+  {
+   "key": "MCF_0001__v1_k2",
+   "case": "MCF_0001",
+   "k": 2,
+   "seed": 32813,
+   "renderer": "v1",
+   "seconds": 2.36,
+   "image_mean": -2.916087566973147e-07,
+   "image_std": 1.000000238418579
+  }
+ ],
+ "seconds_per_volume_mean": 2.3301100000000012
+}

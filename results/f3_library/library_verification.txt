@@ -1,0 +1,6 @@
+Full-library verification (20 Nov 2026, read-only script f3/libcheck_readonly.py on the server)
+v1: entries 1000 unique keys 1000 | cases 250 {'NYU': 136, 'MCF': 114} | all in fold-0 train: True | any validation: False | any external prefix: False
+    shape mismatches vs real preprocessed: 0 | non-finite (4% sample): 0 | per-volume z-score mean +0.000 sd 1.000 | pancreas-minus-background contrast (z units, 40-volume sample): mean +2.18 min +1.00 max +3.12 | disk 16G | build 459s
+v21: entries 1000 unique keys 1000 | cases 250 {'NYU': 136, 'MCF': 114} | all in fold-0 train: True | any validation: False | any external prefix: False
+    shape mismatches vs real preprocessed: 0 | non-finite (4% sample): 0 | per-volume z-score mean +0.000 sd 1.000 | pancreas-minus-background contrast (z units, 40-volume sample): mean +1.47 min -0.12 max +3.10 | disk 16G | build 757s
+Every item's label channel was asserted identical to the real case's preprocessed label at build time.
