@@ -1,0 +1,80 @@
+"""PanSegNet trainer for the anatomy-prior arm (arm B / E). NEW file: the historical trainers (nnTransUNetTrainerV2,
+nnUNetTrainerV2, nnUNetTrainerV2_600ep) are NOT modified; this class only subclasses nnTransUNetTrainerV2.
+
+Install: copy to PANSegNet/src/nnunet/training/network_training/ (and partial_label_loss.py to training/loss_functions/).
+Run (NOT YET APPROVED, needs a smoke test first): nnUNet_train 3d_fullres nnTransUNetTrainerV2_AnatPrior 211 0
+Requires <preprocessed task dir>/validity.json next to dataset.json (copied from the raw task folder).
+
+Changes relative to nnTransUNetTrainerV2 (nothing else is changed):
+  1. the loss is the partial-label (marginal) Dice+CE: organs flagged invalid for a case are merged into background for that case;
+  2. forced-foreground sampling is restricted to class 1 (pancreas) by trimming 'class_locations' in place, so pancreas-centred
+     patches are sampled exactly as in the baseline instead of being diluted over the organ classes;
+  3. per-batch validity is read from the case keys carried in each batch (data_dict['keys']) by a transparent iterator tap.
+"""
+import json
+import os
+
+from batchgenerators.utilities.file_and_folder_operations import join, load_pickle
+
+from nnunet.training.loss_functions.partial_label_loss import (PartialLabelDCandCE, class_names_from_dataset_json,
+                                                               restrict_class_locations, validity_from_keys)
+from nnunet.training.network_training.nnTransUNetTrainerV2 import nnTransUNetTrainerV2
+
+
+class _ValidityTap:
+    """Wraps the batch generator; sets the validity of the batch about to be used by the loss, yields the batch UNCHANGED."""
+
+    def __init__(self, generator, trainer):
+        self.generator = generator
+        self.trainer = trainer
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        batch = next(self.generator)
+        self.trainer._set_batch_validity(batch['keys'])
+        return batch
+
+    next = __next__
+
+
+class nnTransUNetTrainerV2_AnatPrior(nnTransUNetTrainerV2):
+    def __init__(self, plans_file, fold, output_folder=None, dataset_directory=None, batch_dice=True, stage=None,
+                 unpack_data=True, deterministic=True, fp16=False):
+        super().__init__(plans_file, fold, output_folder, dataset_directory, batch_dice, stage, unpack_data,
+                         deterministic, fp16)
+        # the parent's initialize() wraps self.loss in MultipleOutputLoss2 (deep supervision), so replace it here
+        self.loss = PartialLabelDCandCE(batch_dice=self.batch_dice)
+        self._validity_json = None
+        self._class_names = None
+
+    def initialize(self, training=True, force_load_plans=False):
+        if self._validity_json is None:
+            vpath = join(self.dataset_directory, 'validity.json')
+            dpath = join(self.dataset_directory, 'dataset.json')
+            if not (os.path.isfile(vpath) and os.path.isfile(dpath)):
+                raise RuntimeError('validity.json and dataset.json must exist in %s' % self.dataset_directory)
+            self._validity_json = json.load(open(vpath))
+            self._class_names = class_names_from_dataset_json(json.load(open(dpath)))
+            assert self._class_names[1] == 'pancreas'
+        super().initialize(training, force_load_plans)
+
+    def _partial_loss(self):
+        loss = self.loss.loss if hasattr(self.loss, 'loss') else self.loss  # unwrap MultipleOutputLoss2
+        assert isinstance(loss, PartialLabelDCandCE)
+        return loss
+
+    def _set_batch_validity(self, keys):
+        self._partial_loss().set_validity(validity_from_keys(list(keys), self._validity_json, self._class_names))
+
+    def get_basic_generators(self):
+        dl_tr, dl_val = super().get_basic_generators()
+        # in place on the dicts the loaders already reference
+        for dl, ds in ((dl_tr, self.dataset_tr), (dl_val, self.dataset_val)):
+            assert dl._data is ds
+            restrict_class_locations(ds, keep=(1,), load_pickle=load_pickle)
+        return dl_tr, dl_val
+
+    def run_iteration(self, data_generator, do_backprop=True, run_online_evaluation=False):
+        return super().run_iteration(_ValidityTap(data_generator, self), do_backprop, run_online_evaluation)
