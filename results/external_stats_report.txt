@@ -1,0 +1,49 @@
+cases common to all models: 72
+
+== Per centre and pooled (Dice in %, HD95 in mm; mean (sd) [95% bootstrap CI])
+-- PanSegNet600
+   NWU    n=30 Dice 80.80 (10.6) [76.39, 83.62]   HD95  6.10 [ 4.36,  8.79]  median Dice 83.07  min  28.3  empty-pred 0
+   AHN    n=17 Dice 79.03 ( 6.5) [75.90, 81.74]   HD95  8.50 [ 6.61, 10.69]  median Dice 81.99  min  65.5  empty-pred 0
+   MCA    n=25 Dice 76.18 ( 9.9) [72.12, 79.79]   HD95 15.92 [ 6.88, 30.64]  median Dice 78.36  min  45.6  empty-pred 0
+   POOLED n=72 Dice 78.78 ( 9.6) [76.43, 80.82]   HD95 10.08 [ 6.64, 15.24]  median Dice 82.06  min  28.3  empty-pred 0
+-- nnUNet600
+   NWU    n=30 Dice 81.56 ( 6.9) [78.76, 83.61]   HD95  5.92 [ 4.41,  8.06]  median Dice 83.00  min  50.9  empty-pred 0
+   AHN    n=17 Dice 79.40 ( 6.5) [76.25, 82.21]   HD95  8.10 [ 6.47,  9.97]  median Dice 81.59  min  64.6  empty-pred 0
+   MCA    n=25 Dice 75.66 (10.7) [71.12, 79.44]   HD95 11.92 [ 6.77, 18.11]  median Dice 77.10  min  39.1  empty-pred 0
+   POOLED n=72 Dice 79.00 ( 8.7) [76.94, 80.83]   HD95  8.52 [ 6.50, 10.97]  median Dice 81.79  min  39.1  empty-pred 0
+-- nnUNet1000
+   NWU    n=30 Dice 81.74 ( 7.6) [78.75, 83.91]   HD95  5.62 [ 4.15,  7.77]  median Dice 82.80  min  47.1  empty-pred 0
+   AHN    n=17 Dice 79.15 ( 6.6) [76.00, 81.95]   HD95  8.29 [ 6.55, 10.20]  median Dice 82.89  min  65.1  empty-pred 0
+   MCA    n=25 Dice 76.17 (10.4) [71.88, 79.80]   HD95  9.03 [ 6.05, 13.55]  median Dice 77.36  min  40.6  empty-pred 0
+   POOLED n=72 Dice 79.19 ( 8.7) [77.08, 81.09]   HD95  7.43 [ 5.98,  9.29]  median Dice 82.50  min  40.6  empty-pred 0
+-- AuthorsPretrained(context)
+   NWU    n=30 Dice 81.62 ( 7.2) [78.73, 83.76]   HD95  5.55 [ 4.19,  7.43]  median Dice 82.82  min  50.4  empty-pred 0
+   AHN    n=17 Dice 79.46 ( 6.5) [76.32, 82.21]   HD95  8.49 [ 6.71, 10.50]  median Dice 82.56  min  66.4  empty-pred 0
+   MCA    n=25 Dice 75.66 ( 9.9) [71.65, 79.29]   HD95 12.51 [ 7.01, 19.36]  median Dice 77.53  min  49.7  empty-pred 0
+   POOLED n=72 Dice 79.04 ( 8.4) [77.07, 80.86]   HD95  8.66 [ 6.57, 11.32]  median Dice 82.20  min  49.7  empty-pred 0
+
+== Paired comparisons on identical cases (difference in Dice points, A minus B)
+   PanSegNet600 - nnUNet600 | NWU    n=30 diff -0.75 [-2.41, +0.20]  wins 14/16  Wilcoxon p=0.700
+   PanSegNet600 - nnUNet600 | AHN    n=17 diff -0.36 [-0.99, +0.27]  wins 6/11  Wilcoxon p=0.284
+   PanSegNet600 - nnUNet600 | MCA    n=25 diff +0.52 [-0.26, +1.43]  wins 15/10  Wilcoxon p=0.252
+   PanSegNet600 - nnUNet600 | POOLED n=72 diff -0.22 [-1.04, +0.38]  wins 35/37  Wilcoxon p=0.866
+   PanSegNet600 - nnUNet1000 | NWU    n=30 diff -0.93 [-2.30, -0.10]  wins 11/19  Wilcoxon p=0.058
+   PanSegNet600 - nnUNet1000 | AHN    n=17 diff -0.12 [-0.70, +0.46]  wins 7/10  Wilcoxon p=0.712
+   PanSegNet600 - nnUNet1000 | MCA    n=25 diff +0.01 [-0.64, +0.69]  wins 12/13  Wilcoxon p=0.979
+   PanSegNet600 - nnUNet1000 | POOLED n=72 diff -0.41 [-1.07, +0.07]  wins 30/42  Wilcoxon p=0.219
+   PanSegNet600 - AuthorsPretrained(context) | NWU    n=30 diff -0.82 [-2.47, +0.22]  wins 12/18  Wilcoxon p=0.299
+   PanSegNet600 - AuthorsPretrained(context) | AHN    n=17 diff -0.43 [-0.88, +0.01]  wins 8/9  Wilcoxon p=0.207
+   PanSegNet600 - AuthorsPretrained(context) | MCA    n=25 diff +0.52 [-0.53, +1.84]  wins 10/15  Wilcoxon p=0.937
+   PanSegNet600 - AuthorsPretrained(context) | POOLED n=72 diff -0.26 [-1.11, +0.42]  wins 30/42  Wilcoxon p=0.137
+   nnUNet600 - nnUNet1000 | NWU    n=30 diff -0.18 [-0.48, +0.19]  wins 9/21  Wilcoxon p=0.050
+   nnUNet600 - nnUNet1000 | AHN    n=17 diff +0.24 [-0.24, +0.70]  wins 10/7  Wilcoxon p=0.329
+   nnUNet600 - nnUNet1000 | MCA    n=25 diff -0.51 [-1.07, -0.08]  wins 11/14  Wilcoxon p=0.096
+   nnUNet600 - nnUNet1000 | POOLED n=72 diff -0.19 [-0.46, +0.05]  wins 30/42  Wilcoxon p=0.088
+   nnUNet600 - AuthorsPretrained(context) | NWU    n=30 diff -0.06 [-0.29, +0.19]  wins 13/17  Wilcoxon p=0.309
+   nnUNet600 - AuthorsPretrained(context) | AHN    n=17 diff -0.07 [-0.83, +0.67]  wins 9/8  Wilcoxon p=0.963
+   nnUNet600 - AuthorsPretrained(context) | MCA    n=25 diff -0.00 [-1.33, +1.28]  wins 11/14  Wilcoxon p=0.525
+   nnUNet600 - AuthorsPretrained(context) | POOLED n=72 diff -0.04 [-0.54, +0.45]  wins 33/39  Wilcoxon p=0.312
+   nnUNet1000 - AuthorsPretrained(context) | NWU    n=30 diff +0.11 [-0.27, +0.48]  wins 16/14  Wilcoxon p=0.440
+   nnUNet1000 - AuthorsPretrained(context) | AHN    n=17 diff -0.31 [-0.89, +0.29]  wins 6/11  Wilcoxon p=0.378
+   nnUNet1000 - AuthorsPretrained(context) | MCA    n=25 diff +0.51 [-0.82, +1.94]  wins 12/13  Wilcoxon p=0.751
+   nnUNet1000 - AuthorsPretrained(context) | POOLED n=72 diff +0.15 [-0.37, +0.68]  wins 34/38  Wilcoxon p=0.893
