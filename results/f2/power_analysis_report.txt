@@ -1,0 +1,45 @@
+cases: 72
+
+== 1. Observed paired differences (Dice points), n = 72
+PanSegNet600 - nnUNet600     mean -0.22 median -0.03  SD 3.09  robust SD (MAD) 0.91  skew -5.1  excess kurtosis +37  max|d| 22.5  top-5 cases carry 91% of the variance
+PanSegNet600 - nnUNet1000    mean -0.41 median -0.19  SD 2.54  robust SD (MAD) 1.01  skew -5.3  excess kurtosis +36  max|d| 18.8  top-5 cases carry 87% of the variance
+nnUNet600 - nnUNet1000       mean -0.19 median -0.18  SD 1.12  robust SD (MAD) 0.64  skew -1.1  excess kurtosis +8  max|d| 5.7  top-5 cases carry 65% of the variance
+
+== 2. Centre clustering of the differences
+PanSegNet600 - nnUNet600     centre means [-0.75, -0.36, 0.52]  ANOVA p=0.31  ICC~0.008  design effect~1.19
+PanSegNet600 - nnUNet1000    centre means [-0.93, -0.12, 0.01]  ANOVA p=0.34  ICC~0.004  design effect~1.08
+nnUNet600 - nnUNet1000       centre means [-0.18, 0.24, -0.51]  ANOVA p=0.10  ICC~0.056  design effect~2.28
+
+== 3. The intervals reported in Phase 2 (percentile bootstrap) against better-calibrated ones: pooled mean difference, 95%
+PanSegNet600 - nnUNet600     mean -0.22   percentile [-1.04, +0.38]   bootstrap-t [-1.31, +0.31]   BCa [-1.42, +0.26]
+PanSegNet600 - nnUNet1000    mean -0.41   percentile [-1.06, +0.07]   bootstrap-t [-1.43, +0.02]   BCa [-1.43, -0.03]
+nnUNet600 - nnUNet1000       mean -0.19   percentile [-0.46, +0.05]   bootstrap-t [-0.48, +0.04]   BCa [-0.48, +0.04]
+
+== 4. Size (delta = 0) and power (%) for a true gain delta, n = 72 paired cases, 300 simulations each, two-sided alpha = 0.05
+noise model                                        test                          d=0.0   d=0.5   d=1.0   d=1.5   d=2.0   
+PanSegNet600 - nnUNet600 (SD 3.09)                 percentile bootstrap CI        19      39      70      90      99      
+PanSegNet600 - nnUNet600 (SD 3.09)                 bootstrap-t CI                 21      38      49      73      81      
+PanSegNet600 - nnUNet600 (SD 3.09)                 paired t-test                  14      41      72      92      99      
+PanSegNet600 - nnUNet600 (SD 3.09)                 sign-flip permutation          14      45      74      93      99      
+PanSegNet600 - nnUNet600 (SD 3.09)                 Wilcoxon (median)              4       97      100     100     100     
+PanSegNet600 - nnUNet1000 (SD 2.54)                percentile bootstrap CI        14      40      72      93      99      
+PanSegNet600 - nnUNet1000 (SD 2.54)                bootstrap-t CI                 15      36      51      71      83      
+PanSegNet600 - nnUNet1000 (SD 2.54)                paired t-test                  13      44      75      95      100     
+PanSegNet600 - nnUNet1000 (SD 2.54)                sign-flip permutation          14      50      77      95      100     
+PanSegNet600 - nnUNet1000 (SD 2.54)                Wilcoxon (median)              7       97      100     100     100     
+nnUNet600 - nnUNet1000 (SD 1.12)                   percentile bootstrap CI        7       93      100     100     100     
+nnUNet600 - nnUNet1000 (SD 1.12)                   bootstrap-t CI                 9       86      100     100     100     
+nnUNet600 - nnUNet1000 (SD 1.12)                   paired t-test                  6       93      100     100     100     
+nnUNet600 - nnUNet1000 (SD 1.12)                   sign-flip permutation          6       94      100     100     100     
+nnUNet600 - nnUNet1000 (SD 1.12)                   Wilcoxon (median)              8       100     100     100     100     
+PanSegNet600 - nnUNet600 x1.5                      percentile bootstrap CI        18      37      46      72      82      
+PanSegNet600 - nnUNet600 x1.5                      bootstrap-t CI                 18      37      38      51      65      
+PanSegNet600 - nnUNet600 x1.5                      paired t-test                  14      37      50      76      87      
+PanSegNet600 - nnUNet600 x1.5                      sign-flip permutation          14      38      58      77      88      
+PanSegNet600 - nnUNet600 x1.5                      Wilcoxon (median)              4       78      100     100     100     
+
+== 5. Analytic minimum detectable effect, assuming normal differences (OPTIMISTIC given the tails above): (z_{a/2} + z_{0.8}) * SD / sqrt(n)
+SD 1.1:  pooled 72 0.36  pooled 72 Holm(4) 0.43  NWU 30 0.56  AHN 17 0.75  MCA 25 0.62
+SD 2.5:  pooled 72 0.83  pooled 72 Holm(4) 0.98  NWU 30 1.28  AHN 17 1.70  MCA 25 1.40
+SD 3.1:  pooled 72 1.02  pooled 72 Holm(4) 1.22  NWU 30 1.59  AHN 17 2.11  MCA 25 1.74
+SD 4.0:  pooled 72 1.32  pooled 72 Holm(4) 1.57  NWU 30 2.05  AHN 17 2.72  MCA 25 2.24
