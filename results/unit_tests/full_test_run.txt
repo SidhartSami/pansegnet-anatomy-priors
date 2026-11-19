@@ -1,0 +1,36 @@
+PASS test_partial_loss.test_binary_equivalence_when_all_organs_invalid (0.0s)
+PASS test_partial_loss.test_deep_supervision_wrapper_matches_manual_sum (0.0s)
+PASS test_partial_loss.test_dice_excludes_class_invalid_everywhere (0.0s)
+PASS test_partial_loss.test_equals_nnunet_loss_when_all_valid (0.0s)
+PASS test_partial_loss.test_invalid_organ_gets_no_suppression_gradient (0.0s)
+PASS test_partial_loss.test_invalid_organ_probability_mass_is_free (0.0s)
+PASS test_partial_loss.test_label_of_invalid_organ_in_target_is_rejected (0.0s)
+PASS test_partial_loss.test_numerical_stability_with_large_logits (0.0s)
+PASS test_partial_loss.test_pancreas_must_stay_valid (0.0s)
+PASS test_partial_loss.test_pancreas_supervision_unchanged_by_invalid_organs (0.0s)
+PASS test_partial_loss.test_validity_from_keys_and_errors (0.0s)
+PASS test_sampling.test_dataloader_returns_case_keys (0.6s)
+PASS test_sampling.test_keys_survive_the_real_augmentation_pipeline (1.9s)
+PASS test_sampling.test_restriction_centres_every_forced_patch_on_pancreas (0.9s)
+PASS test_sampling.test_restriction_is_identity_on_pancreas_only_data (0.2s)
+PASS test_sampling.test_restriction_raises_without_pancreas_voxels (0.5s)
+PASS test_sampling.test_unrestricted_sampling_dilutes_pancreas_patches (0.9s)
+PASS test_sampling.test_validity_tap_sets_validity_and_leaves_batch_unchanged (0.5s)
+PASS test_renderer.test_class_means_follow_the_prior_and_ordering (1.6s)
+PASS test_renderer.test_fat_band_thickness_in_mm (0.0s)
+PASS test_renderer.test_geometry_and_inputs_unchanged (0.1s)
+PASS test_renderer.test_intensity_aligned_with_labels (0.0s)
+PASS test_renderer.test_kidney_cortex_medulla_ratio (0.1s)
+PASS test_renderer.test_missing_organs_are_fine (0.1s)
+PASS test_renderer.test_reproducible_and_seed_dependent (0.2s)
+PASS test_renderer.test_unconstrained_mode_has_no_ordering (2.5s)
+PASS test_renderer.test_v21_contract_geometry_reproducible_inputs_unchanged (0.2s)
+PASS test_renderer.test_v21_kidney_cortex_band_is_brighter_than_core_and_rim_is_left_to_blur (0.1s)
+PASS test_renderer.test_v21_organ_correction_is_applied_to_means (0.1s)
+PASS test_renderer.test_v2_tissue_is_spatially_structured_unlike_white_noise (2.4s)
+30/30 tests passed
+---F2CPU
+[2026-11-19T22:14:00+00:00] predict (CPU, no TTA) nnTransUNetTrainerV2 real n=6
+[2026-11-19T22:16:53+00:00] done real
+[2026-11-19T22:16:53+00:00] predict (CPU, no TTA) nnTransUNetTrainerV2 v2_1 n=6
+
