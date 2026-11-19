@@ -1,0 +1,13 @@
+{
+ "seed": 12345,
+ "epochs": 100,
+ "iters_per_epoch": 250,
+ "val_iters_per_epoch": 50,
+ "batch_log_limit": 300,
+ "library_roots": {
+  "v1": "/raid2/sidhart/pansegnet/f3_library/v1/nnUNetData_plans_v2.1_stage0",
+  "v21": "/raid2/sidhart/pansegnet/f3_library/v21/nnUNetData_plans_v2.1_stage0"
+ },
+ "mode": "synth",
+ "renderer": "v21"
+}

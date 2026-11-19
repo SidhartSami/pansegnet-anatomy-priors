@@ -1,0 +1,27 @@
+{
+ "trainer": "nnTransUNetTrainerV2_F3",
+ "task": "Task210_PancreasT1MRI",
+ "output_folder": "/raid2/sidhart/pansegnet/smoke_results/nnUNet/3d_fullres/Task210_PancreasT1MRI/nnTransUNetTrainerV2_F3__nnUNetPlansv2.1/fold_0",
+ "init_seconds": 1.6,
+ "train_seconds": 78.2,
+ "peak_gpu_mem_mib": 11912,
+ "files": [
+  "batch_composition.jsonl",
+  "debug.json",
+  "f3_config_effective.json",
+  "model_final_checkpoint.model",
+  "model_final_checkpoint.model.pkl",
+  "progress.png",
+  "training_log_2026_11_19_23_21_38.txt"
+ ],
+ "final_checkpoint_exists": true,
+ "max_num_epochs": 1,
+ "num_batches_per_epoch": 20,
+ "num_classes": 2,
+ "patch_size": [
+  32,
+  224,
+  224
+ ],
+ "batch_size": 2
+}
