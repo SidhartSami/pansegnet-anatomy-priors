@@ -1,0 +1,54 @@
+PASS test_partial_loss.test_aux_dice_weight_keeps_the_pancreas_term_at_its_baseline_weight (0.0s)
+PASS test_partial_loss.test_binary_equivalence_when_all_organs_invalid (0.0s)
+PASS test_partial_loss.test_deep_supervision_wrapper_matches_manual_sum (0.0s)
+PASS test_partial_loss.test_default_is_the_real_baseline_setting (0.0s)
+PASS test_partial_loss.test_dice_excludes_class_invalid_everywhere (0.0s)
+PASS test_partial_loss.test_equals_nnunet_loss_when_all_valid (0.0s)
+PASS test_partial_loss.test_invalid_organ_gets_no_suppression_gradient (0.0s)
+PASS test_partial_loss.test_invalid_organ_probability_mass_is_free (0.0s)
+PASS test_partial_loss.test_label_of_invalid_organ_in_target_is_rejected (0.0s)
+PASS test_partial_loss.test_numerical_stability_with_large_logits (0.0s)
+PASS test_partial_loss.test_pancreas_must_stay_valid (0.0s)
+PASS test_partial_loss.test_pancreas_supervision_unchanged_by_invalid_organs (0.0s)
+PASS test_partial_loss.test_per_sample_dice_excludes_only_the_invalid_pair (0.0s)
+PASS test_partial_loss.test_validity_from_keys_and_errors (0.0s)
+PASS test_sampling.test_dataloader_returns_case_keys (0.4s)
+PASS test_sampling.test_keys_survive_the_real_augmentation_pipeline (1.4s)
+PASS test_sampling.test_restriction_centres_every_forced_patch_on_pancreas (0.7s)
+PASS test_sampling.test_restriction_is_identity_on_pancreas_only_data (0.2s)
+PASS test_sampling.test_restriction_raises_without_pancreas_voxels (0.4s)
+PASS test_sampling.test_unrestricted_sampling_dilutes_pancreas_patches (0.7s)
+PASS test_sampling.test_validity_tap_sets_validity_and_leaves_batch_unchanged (0.4s)
+PASS test_renderer.test_class_means_follow_the_prior_and_ordering (1.3s)
+PASS test_renderer.test_fat_band_thickness_in_mm (0.0s)
+PASS test_renderer.test_geometry_and_inputs_unchanged (0.1s)
+PASS test_renderer.test_intensity_aligned_with_labels (0.0s)
+PASS test_renderer.test_kidney_cortex_medulla_ratio (0.0s)
+PASS test_renderer.test_missing_organs_are_fine (0.0s)
+PASS test_renderer.test_reproducible_and_seed_dependent (0.1s)
+PASS test_renderer.test_unconstrained_mode_has_no_ordering (2.0s)
+PASS test_renderer.test_v21_contract_geometry_reproducible_inputs_unchanged (0.2s)
+PASS test_renderer.test_v21_kidney_cortex_band_is_brighter_than_core_and_rim_is_left_to_blur (0.1s)
+PASS test_renderer.test_v21_organ_correction_is_applied_to_means (0.0s)
+PASS test_renderer.test_v2_tissue_is_spatially_structured_unlike_white_noise (2.0s)
+PASS test_f3_library.test_axis_order_and_crop_box_match_nnunet_cropped_data (0.4s)
+PASS test_f3_library.test_cases_used_are_training_cases (0.0s)
+PASS test_f3_library.test_config_validation_and_arm_comparability (0.0s)
+PASS test_f3_library.test_library_build_is_reproducible (4.1s)
+PASS test_f3_library.test_library_items_are_aligned_with_real_labels_and_not_trivial (1.2s)
+PASS test_f3_library.test_loader_reads_synthetic_and_real_items_with_the_standard_dataloader (1.8s)
+PASS test_f3_library.test_mixed_key_list_proportions (0.0s)
+PASS test_f3_library.test_my_preprocessing_reproduces_nnunet_preprocessed_real_data (2.4s)
+PASS test_f3_library.test_training_fold_only_guard_rejects_validation_and_external_cases (0.0s)
+42/42 tests passed
+@@MUT
+--- MUTATION: naive loss that ignores validity (treats invalid organs as background); real baseline setting batch_dice=False
+caught test_invalid_organ_probability_mass_is_free
+caught test_invalid_organ_gets_no_suppression_gradient
+caught test_dice_excludes_class_invalid_everywhere
+caught test_binary_equivalence_when_all_organs_invalid
+mass-transfer test: partial loss 1.826302 -> 1.826302 (|diff| 0.0e+00); standard loss 2.2791 -> 2.1692
+all-valid: nnU-Net loss 2.0761430 ours 2.0761430
+forced-foreground patches containing pancreas, restrict=False: 0.256
+forced-foreground patches containing pancreas, restrict=True: 1.000
+

@@ -9,7 +9,8 @@ Teaching those voxels as 'absent' would be wrong, so for each (sample, organ) pa
   * cross-entropy: a voxel labelled 0 is scored with -log( p_bg + sum_{invalid organs} p_organ )   (moving probability mass between
     background and an invalid organ costs nothing); voxels labelled with a valid class are scored as usual;
   * Dice: an invalid organ is excluded from the class mean for that sample (batch-summed tp/fp/fn use valid samples only).
-With every organ valid the loss equals nnU-Net's DC_and_CE_loss exactly (same formulas, smooth 1e-5, batch Dice, classes 1.. only).
+With every organ valid (and aux_dice_weight None) the loss equals nnU-Net's DC_and_CE_loss exactly (same formulas, smooth 1e-5, classes 1.. only), for both
+batch and per-sample Dice. With aux_dice_weight = lambda the pancreas Dice term keeps its binary-baseline weight and the organs add lambda * their mean Dice.
 Class 1 (pancreas, always valid) therefore keeps exactly the baseline supervision.
 """
 import numpy as np
@@ -18,12 +19,17 @@ from torch import nn
 
 
 class PartialLabelDCandCE(nn.Module):
-    def __init__(self, batch_dice=True, smooth=1e-5, weight_ce=1.0, weight_dice=1.0):
+    def __init__(self, batch_dice=False, smooth=1e-5, weight_ce=1.0, weight_dice=1.0, aux_dice_weight=None):
+        """batch_dice: MUST equal the trainer's setting. nnU-Net's get_default_configuration gives batch_dice = False for 3d_fullres (per-sample Dice averaged over
+        the batch), which is what the PanSegNet baseline was trained with.
+        aux_dice_weight: None = uniform mean over all valid foreground classes (identical to nnU-Net when every organ is valid; the pancreas then carries only 1/(C-1) of the
+        Dice term). A number lambda = Dice term -(dice_pancreas + lambda * mean dice of the valid organ classes): the pancreas term keeps exactly its binary-baseline weight."""
         super().__init__()
-        assert batch_dice, 'only batch Dice (the nnU-Net default used by PanSegNet) is implemented'
+        self.batch_dice = bool(batch_dice)
         self.smooth = smooth
         self.weight_ce = weight_ce
         self.weight_dice = weight_dice
+        self.aux_dice_weight = aux_dice_weight
         self.validity = None  # bool tensor [B, C]; None = everything valid
 
     def set_validity(self, validity):
@@ -56,20 +62,38 @@ class PartialLabelDCandCE(nn.Module):
         picked = x.gather(1, y.unsqueeze(1)).squeeze(1)
         nll = lse_all - torch.where(y == 0, lse_bg, picked)
         ce = nll.mean()
-        # ---- soft Dice on classes 1.. using valid samples only (same formula as nnU-Net SoftDiceLoss, batch_dice, do_bg False) ----
+        # ---- soft Dice on classes 1.. (same formula as nnU-Net SoftDiceLoss, do_bg False), invalid (sample, organ) pairs excluded ----
         p = torch.softmax(x, dim=1)
         onehot = torch.zeros_like(p).scatter_(1, y.unsqueeze(1), 1.0)
         w = v.to(p.dtype).reshape(B, C, *sp)
-        axes = [0] + list(range(2, x.dim()))
+        spatial = list(range(2, x.dim()))
+        axes = ([0] if self.batch_dice else []) + spatial
         tp = (p * onehot * w).sum(axes)
         fp = (p * (1 - onehot) * w).sum(axes)
         fn = ((1 - p) * onehot * w).sum(axes)
-        dice = (2 * tp + self.smooth) / (2 * tp + fp + fn + self.smooth + 1e-8)
-        included = (v.sum(0) > 0)  # a class is averaged only if at least one sample in the batch has it valid
-        included[0] = False
-        dice_loss = -dice[included].mean()
+        dice = (2 * tp + self.smooth) / (2 * tp + fp + fn + self.smooth + 1e-8)  # [C] (batch Dice) or [B, C] (per-sample Dice)
+        if self.batch_dice:
+            included = (v.sum(0) > 0)  # a class is averaged only if at least one sample in the batch has it valid
+            included[0] = False
+            dice_pc = dice
+            d_panc = dice[1]
+            organs = included.clone()
+            organs[:2] = False
+            d_org = dice[organs].mean() if bool(organs.any()) else dice.new_zeros(())
+            uniform = dice[included].mean()
+        else:
+            wm = v.to(dice.dtype).clone()
+            wm[:, 0] = 0
+            included = wm.sum(0) > 0
+            dice_pc = (dice * wm).sum(0) / wm.sum(0).clamp(min=1)
+            d_panc = dice[:, 1].mean()
+            wo = wm[:, 2:]
+            d_org = (dice[:, 2:] * wo).sum() / wo.sum() if bool(wo.sum() > 0) else dice.new_zeros(())
+            uniform = (dice * wm).sum() / wm.sum()
+        dice_loss = -uniform if self.aux_dice_weight is None else -(d_panc + float(self.aux_dice_weight) * d_org)
         total = self.weight_ce * ce + self.weight_dice * dice_loss
-        return dict(total=total, ce=ce, dice_loss=dice_loss, dice_per_class=dice.detach(), included=included, nll=nll.detach())
+        return dict(total=total, ce=ce, dice_loss=dice_loss, dice_per_class=dice_pc.detach(), included=included, nll=nll.detach(),
+                    dice_pancreas=d_panc.detach(), dice_organs=d_org.detach())
 
     def forward(self, x, y):
         return self.terms(x, y)['total']

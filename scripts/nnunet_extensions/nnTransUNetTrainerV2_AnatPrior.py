@@ -45,7 +45,10 @@ class nnTransUNetTrainerV2_AnatPrior(nnTransUNetTrainerV2):
         super().__init__(plans_file, fold, output_folder, dataset_directory, batch_dice, stage, unpack_data,
                          deterministic, fp16)
         # the parent's initialize() wraps self.loss in MultipleOutputLoss2 (deep supervision), so replace it here
-        self.loss = PartialLabelDCandCE(batch_dice=self.batch_dice)
+        # aux_dice_weight: the pancreas Dice term keeps its binary-baseline weight (1); organs add 0.5 x their mean Dice. A design choice to be approved
+        # (None would average Dice uniformly over the 14 classes, i.e. weight the pancreas 1/14). Override with ANATPRIOR_AUX_DICE_WEIGHT.
+        aux = os.environ.get('ANATPRIOR_AUX_DICE_WEIGHT', '0.5')
+        self.loss = PartialLabelDCandCE(batch_dice=self.batch_dice, aux_dice_weight=None if aux.lower() == 'none' else float(aux))
         self._validity_json = None
         self._class_names = None
 
