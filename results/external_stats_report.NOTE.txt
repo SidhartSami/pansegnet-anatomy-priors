@@ -1,0 +1,4 @@
+NOTE (added 20 Nov 2026; the report next to this file is unchanged).
+external_stats_report.txt used a percentile bootstrap of the MEAN. Those intervals are unreliable for inference (paired differences are heavy-tailed; the
+percentile bootstrap excluded 0 in 14-19% of simulations at a true difference of 0). The observed Dice scores in the CSVs and the report are correct and unchanged.
+Use external_stats_trimmed_report.txt and STATISTICS.md for inference.

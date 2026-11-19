@@ -70,13 +70,17 @@ def split_cases():
     sp = pk.load(open(f'{R}/nnunet_train/preprocessed/Task210_PancreasT1MRI/splits_final.pkl', 'rb'))[0]
     train = sorted(sp['train'])
     rng = np.random.RandomState(0)
-    A, B = [], []
+    A, Bc = [], {}
     for centre in ['MCF', 'NYU']:
         cs = [c for c in train if c.startswith(centre)]
         cs = [cs[i] for i in rng.permutation(len(cs))]
         A += cs[::2]
-        B += cs[1::2]
-    return sorted(A), B  # B keeps a mixed-centre random order
+        Bc[centre] = cs[1::2]
+    # INTERLEAVE the centres so that every prefix of B (the first 24 for F2, 40 and 80 for F1) is centre-balanced.
+    # (The first F1/F2 runs concatenated MCF then NYU, so their first 40/24 cases were all MCF: fixed here, see PROJECT_LOG 7e.)
+    B = [c for pair in zip(Bc['MCF'], Bc['NYU']) for c in pair]
+    B += Bc['MCF'][len(Bc['NYU']):] + Bc['NYU'][len(Bc['MCF']):]
+    return sorted(A), B
 
 
 def metrics(real, syn):
@@ -126,7 +130,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     A, B = split_cases()
     B = B[:nB]
-    print(f'calibration half A: {len(A)} cases, evaluation cases B: {len(B)} (synthetic from the first {nS})', flush=True)
+    import collections
+    cc = lambda L: dict(collections.Counter(x[:3] for x in L))
+    print(f'calibration half A: {len(A)} cases {cc(A)}, evaluation cases B: {len(B)} {cc(B)} (synthetic from the first {nS}: {cc(B[:nS])})', flush=True)
     ctx = get_context('fork')
     t0 = time.time()
     with ctx.Pool(nw) as pool:
@@ -136,7 +142,8 @@ def main():
     BANK = PriorBank(bank_stats)
     # closed-loop calibration of the v2_1 organ means on the CALIBRATION half only (the evaluation half B is untouched)
     with get_context('fork').Pool(nw) as pool:
-        cal = pool.map(calib_stats, A[:60])
+        cal_cases = [A[i] for i in np.random.RandomState(1).permutation(len(A))[:60]]  # centre-mixed (A[:60] of the sorted list was 57 MCF + 3 NYU)
+        cal = pool.map(calib_stats, cal_cases)
     corr = {}
     for n in BANK.median['organ_mean']:
         rv = np.array([s['organ_mean'].get(n, np.nan) for s in bank_stats], float)

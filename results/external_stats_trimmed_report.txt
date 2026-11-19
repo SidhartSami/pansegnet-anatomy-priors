@@ -1,0 +1,28 @@
+== Descriptive per model (Dice %): mean [BCa 95%] / 10%-trimmed mean / median
+PanSegNet600   NWU     n=30  mean 80.80 [73.03, 83.11]  trimmed 82.74  median 83.07
+PanSegNet600   AHN     n=17  mean 79.03 [75.35, 81.58]  trimmed 79.53  median 81.99
+PanSegNet600   MCA     n=25  mean 76.18 [71.60, 79.47]  trimmed 77.21  median 78.36
+PanSegNet600   POOLED  n=72  mean 78.78 [75.89, 80.59]  trimmed 80.39  median 82.06
+nnUNet600      NWU     n=30  mean 81.56 [77.40, 83.23]  trimmed 82.77  median 83.00
+nnUNet600      AHN     n=17  mean 79.40 [75.74, 81.95]  trimmed 79.94  median 81.59
+nnUNet600      MCA     n=25  mean 75.66 [70.28, 79.02]  trimmed 76.94  median 77.10
+nnUNet600      POOLED  n=72  mean 79.00 [76.46, 80.66]  trimmed 80.40  median 81.79
+nnUNet1000     NWU     n=30  mean 81.74 [76.91, 83.49]  trimmed 83.08  median 82.80
+nnUNet1000     AHN     n=17  mean 79.15 [75.54, 81.77]  trimmed 79.69  median 82.89
+nnUNet1000     MCA     n=25  mean 76.17 [71.01, 79.43]  trimmed 77.39  median 77.36
+nnUNet1000     POOLED  n=72  mean 79.19 [76.64, 80.85]  trimmed 80.61  median 82.50
+
+== Paired model comparisons (differences in Dice points, A minus B)
+pair                          scope    n | 10%-trimmed mean [95% boot]  sign-flip p | median  Wilcoxon p | mean [BCa 95%] | better/worse by >2
+PanSegNet600 - nnUNet600    NWU     30 | -0.05 [-0.42, +0.23]  p=0.711 | -0.03  p=0.700 | -0.75 [-3.95, +0.09] | 0/2
+PanSegNet600 - nnUNet600    AHN     17 | -0.34 [-1.02, +0.29]  p=0.288 | -0.64  p=0.284 | -0.36 [-0.99, +0.25] | 1/1
+PanSegNet600 - nnUNet600    MCA     25 | +0.25 [-0.25, +1.23]  p=0.334 | +0.30  p=0.252 | +0.52 [-0.17, +1.58] | 2/1
+PanSegNet600 - nnUNet600    POOLED  72 | -0.02 [-0.27, +0.23]  p=0.868 | -0.03  p=0.866 | -0.22 [-1.47, +0.27] | 3/4
+PanSegNet600 - nnUNet1000   NWU     30 | -0.24 [-0.74, +0.01]  p=0.052 | -0.25  p=0.058 | -0.93 [-3.60, -0.21] | 0/2
+PanSegNet600 - nnUNet1000   AHN     17 | -0.12 [-0.70, +0.48]  p=0.693 | -0.11  p=0.712 | -0.12 [-0.71, +0.47] | 1/1
+PanSegNet600 - nnUNet1000   MCA     25 | +0.03 [-0.58, +0.57]  p=0.892 | -0.14  p=0.979 | +0.01 [-0.63, +0.70] | 1/2
+PanSegNet600 - nnUNet1000   POOLED  72 | -0.14 [-0.40, +0.08]  p=0.217 | -0.19  p=0.219 | -0.41 [-1.45, -0.02] | 2/5
+nnUNet600 - nnUNet1000   NWU     30 | -0.26 [-0.50, +0.00]  p=0.039 | -0.33  p=0.050 | -0.18 [-0.43, +0.30] | 1/0
+nnUNet600 - nnUNet1000   AHN     17 | +0.30 [-0.22, +0.72]  p=0.215 | +0.04  p=0.329 | +0.24 [-0.26, +0.66] | 0/1
+nnUNet600 - nnUNet1000   MCA     25 | -0.30 [-0.80, +0.02]  p=0.062 | -0.18  p=0.096 | -0.51 [-1.25, -0.15] | 0/2
+nnUNet600 - nnUNet1000   POOLED  72 | -0.15 [-0.34, +0.04]  p=0.102 | -0.18  p=0.088 | -0.19 [-0.48, +0.04] | 1/3
