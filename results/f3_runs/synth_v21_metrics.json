@@ -1,0 +1,25 @@
+{
+ "arm": "synth_v21",
+ "config": "f3_synth_v21",
+ "status": "COMPLETED",
+ "abort_reason": null,
+ "exit_code": 0,
+ "start": "2026-11-20T04:44:45Z",
+ "end": "2026-11-20T07:07:40Z",
+ "wall_seconds": 8575,
+ "epochs_completed": 100,
+ "median_epoch_seconds": 81.398355,
+ "peak_gpu_mem_used_mib": 6463,
+ "final_online_dice": 0.3924,
+ "final_train_loss": -0.923,
+ "final_validation": {
+  "n_cases": 63,
+  "mean_dice": 0.3374070808621012,
+  "mean_hd95": 47.354431360324845,
+  "mean_assd": 16.981924117792353,
+  "cases_ge_0_5": 17,
+  "cases_ge_0_8": 0
+ },
+ "checkpoint": "/raid2/sidhart/pansegnet/f3_results/synth_v21/nnUNet/3d_fullres/Task210_PancreasT1MRI/nnTransUNetTrainerV2_F3__nnUNetPlansv2.1/fold_0/model_final_checkpoint.model",
+ "run_dir": "/raid2/sidhart/pansegnet/f3_results/synth_v21"
+}

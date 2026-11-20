@@ -1,0 +1,1 @@
+samples 286 peak_mem_mib 6535 median_mem_mib 6535 mean_util_pct_after_10min 93.8

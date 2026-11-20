@@ -1,0 +1,6 @@
+{
+ "rule": "higher synthetic-only mean validation Dice; difference < 0.01 -> v1",
+ "v1": 0.2558943164145794,
+ "v21": 0.3374070808621012,
+ "selected": "v21"
+}
