@@ -80,4 +80,12 @@ class nnTransUNetTrainerV2_AnatPrior(nnTransUNetTrainerV2):
         return dl_tr, dl_val
 
     def run_iteration(self, data_generator, do_backprop=True, run_online_evaluation=False):
+        self._partial_loss().phase = 'train' if do_backprop else 'val'
         return super().run_iteration(_ValidityTap(data_generator, self), do_backprop, run_online_evaluation)
+
+    def on_epoch_end(self):
+        # per-epoch components (train and validation, per resolution): total, CE, Dice loss, pancreas term and auxiliary term, logged SEPARATELY
+        rec = dict(epoch=int(self.epoch), components=self._partial_loss().pop_components())
+        with open(join(self.output_folder, 'loss_components.jsonl'), 'a') as f:
+            f.write(json.dumps(rec) + chr(10))
+        return super().on_epoch_end()

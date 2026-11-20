@@ -31,6 +31,8 @@ class PartialLabelDCandCE(nn.Module):
         self.weight_dice = weight_dice
         self.aux_dice_weight = aux_dice_weight
         self.validity = None  # bool tensor [B, C]; None = everything valid
+        self.phase = 'train'  # set by the trainer ('train' / 'val') so that logged components are not mixed
+        self._acc = {}
 
     def set_validity(self, validity):
         self.validity = validity
@@ -96,7 +98,33 @@ class PartialLabelDCandCE(nn.Module):
                     dice_pancreas=d_panc.detach(), dice_organs=d_org.detach())
 
     def forward(self, x, y):
-        return self.terms(x, y)['total']
+        t = self.terms(x, y)
+        self._log(t, x)
+        return t['total']
+
+    def _log(self, t, x):
+        """Accumulate the loss components per (phase, resolution) so that the pancreas and auxiliary terms can be reported separately."""
+        key = (self.phase, tuple(int(d) for d in x.shape[2:]))
+        a = self._acc.setdefault(key, dict(n=0, total=0.0, ce=0.0, dice_loss=0.0, pancreas_dice=0.0, organ_dice=0.0))
+        a['n'] += 1
+        a['total'] += float(t['total'])
+        a['ce'] += float(t['ce'])
+        a['dice_loss'] += float(t['dice_loss'])
+        a['pancreas_dice'] += float(t['dice_pancreas'])
+        a['organ_dice'] += float(t['dice_organs'])
+
+    def pop_components(self):
+        """Mean of each logged component since the last call, per phase and resolution; resets the accumulators.
+        pancreas_term = -pancreas Dice (weight 1); aux_term = -aux_dice_weight x organ Dice (None when uniform averaging is used)."""
+        out = {}
+        for (phase, shape), a in self._acc.items():
+            n = max(a['n'], 1)
+            rec = dict(n_calls=a['n'], total=a['total'] / n, ce=a['ce'] / n, dice_loss=a['dice_loss'] / n, pancreas_dice=a['pancreas_dice'] / n,
+                       organ_dice=a['organ_dice'] / n, pancreas_term=-a['pancreas_dice'] / n,
+                       aux_term=None if self.aux_dice_weight is None else -float(self.aux_dice_weight) * a['organ_dice'] / n)
+            out.setdefault(phase, {})['x'.join(str(d) for d in shape)] = rec
+        self._acc = {}
+        return out
 
 
 def class_names_from_dataset_json(ds):

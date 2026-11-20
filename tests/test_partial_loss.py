@@ -240,3 +240,29 @@ def test_numerical_stability_with_large_logits():
         t = PartialLabelDCandCE(batch_dice=bd, aux_dice_weight=0.5).terms(x, y, validity(inv))['total']
         t.backward()
         assert torch.isfinite(t) and torch.isfinite(x.grad).all()
+
+
+def test_component_logging_reports_pancreas_and_auxiliary_terms_separately():
+    inv = {0: [3]}
+    x, y = make(11, invalid_labels_to_zero=inv)
+    v = validity(inv)
+    loss = PartialLabelDCandCE(batch_dice=False, aux_dice_weight=0.5)
+    loss.set_validity(v)
+    loss.phase = 'train'
+    t1 = loss.terms(x, y, v)
+    loss(x, y)
+    loss(x, y)
+    loss.phase = 'val'
+    loss(x * 0.5, y)
+    rec = loss.pop_components()
+    full = 'x'.join(str(d) for d in SHAPE)
+    tr = rec['train'][full]
+    assert tr['n_calls'] == 2 and rec['val'][full]['n_calls'] == 1
+    assert abs(tr['pancreas_term'] + float(t1['dice_pancreas'])) < 1e-6  # pancreas term = -pancreas Dice (weight 1)
+    assert abs(tr['aux_term'] + 0.5 * float(t1['dice_organs'])) < 1e-6  # auxiliary term = -0.5 x organ Dice
+    assert abs(tr['dice_loss'] - (tr['pancreas_term'] + tr['aux_term'])) < 1e-6  # Dice loss = pancreas term + auxiliary term exactly
+    assert abs(tr['total'] - (tr['ce'] + tr['dice_loss'])) < 1e-6
+    assert loss.pop_components() == {}  # accumulators were reset
+    uni = PartialLabelDCandCE(batch_dice=False, aux_dice_weight=None)
+    uni(x, y)
+    assert uni.pop_components()['train'][full]['aux_term'] is None
