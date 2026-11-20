@@ -13,8 +13,11 @@ Changes relative to nnTransUNetTrainerV2 (nothing else is changed):
 """
 import json
 import os
+import random
 
-from batchgenerators.utilities.file_and_folder_operations import join, load_pickle
+import numpy as np
+import torch
+from batchgenerators.utilities.file_and_folder_operations import join, load_pickle, maybe_mkdir_p
 
 from nnunet.training.loss_functions.partial_label_loss import (PartialLabelDCandCE, class_names_from_dataset_json,
                                                                restrict_class_locations, validity_from_keys)
@@ -51,6 +54,17 @@ class nnTransUNetTrainerV2_AnatPrior(nnTransUNetTrainerV2):
         self.loss = PartialLabelDCandCE(batch_dice=self.batch_dice, aux_dice_weight=None if aux.lower() == 'none' else float(aux))
         self._validity_json = None
         self._class_names = None
+        # Reproducibility: the baseline (nnUNet_train, deterministic=False) used no fixed seed, so its initial weights cannot be reproduced; this run uses an explicit seed
+        # (ANATPRIOR_SEED, default 12345) that is recorded. ANATPRIOR_SMOKE=1 runs 1 epoch of 20 iterations (+5 validation iterations) to smoke-test this very class.
+        self.anat_seed = int(os.environ.get('ANATPRIOR_SEED', '12345'))
+        random.seed(self.anat_seed)
+        np.random.seed(self.anat_seed)
+        torch.manual_seed(self.anat_seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(self.anat_seed)
+        self.anat_smoke = os.environ.get('ANATPRIOR_SMOKE') == '1'
+        if self.anat_smoke:
+            self.max_num_epochs, self.num_batches_per_epoch, self.num_val_batches_per_epoch = 1, 20, 5
 
     def initialize(self, training=True, force_load_plans=False):
         if self._validity_json is None:
@@ -62,6 +76,30 @@ class nnTransUNetTrainerV2_AnatPrior(nnTransUNetTrainerV2):
             self._class_names = class_names_from_dataset_json(json.load(open(dpath)))
             assert self._class_names[1] == 'pancreas'
         super().initialize(training, force_load_plans)
+        if training:
+            self._audit_after_initialize()
+
+    def _audit_after_initialize(self):
+        """Hard checks of the data access and sampling rules, plus a dump of the effective configuration (provenance)."""
+        train, val = set(self.dataset_tr.keys()), set(self.dataset_val.keys())
+        assert len(train) == 250 and len(val) == 63 and not (train & val), (len(train), len(val))
+        assert not any(k.startswith(('AHN', 'MCA', 'NWU')) for k in train | val), 'external-centre case in the training or validation set'
+        assert set(self._validity_json) >= (train | val)
+        retained = {}
+        for name, dl in (('train', self.dl_tr), ('val', self.dl_val)):
+            sets = [tuple(sorted(int(k) for k, v in e['properties']['class_locations'].items() if len(v) > 0)) for e in dl._data.values()]
+            retained[name] = {str(k): sets.count(k) for k in set(sets)}
+        assert retained == {'train': {'(1,)': 250}, 'val': {'(1,)': 63}}, retained  # forced-foreground sampling is pancreas-only everywhere
+        eff = dict(trainer=type(self).__name__, seed=self.anat_seed, smoke=self.anat_smoke, aux_dice_weight=self._partial_loss().aux_dice_weight,
+                   batch_dice=bool(self.batch_dice), max_num_epochs=int(self.max_num_epochs), num_batches_per_epoch=int(self.num_batches_per_epoch),
+                   num_val_batches_per_epoch=int(self.num_val_batches_per_epoch), initial_lr=float(self.initial_lr), weight_decay=float(self.weight_decay),
+                   oversample_foreground_percent=float(self.oversample_foreground_percent), patch_size=[int(x) for x in self.patch_size],
+                   batch_size=int(self.batch_size), num_classes=int(self.num_classes), class_names=self._class_names, n_train=len(train), n_val=len(val),
+                   class_locations_retained=retained, dataset_directory=self.dataset_directory, output_folder=self.output_folder)
+        maybe_mkdir_p(self.output_folder)
+        with open(join(self.output_folder, 'anatprior_config_effective.json'), 'w') as f:
+            json.dump(eff, f, indent=1)
+        self.print_to_log_file('ANATPRIOR effective config: ' + json.dumps({k: v for k, v in eff.items() if k not in ('class_names', 'class_locations_retained')}))
 
     def _partial_loss(self):
         loss = self.loss.loss if hasattr(self.loss, 'loss') else self.loss  # unwrap MultipleOutputLoss2
