@@ -1,0 +1,14 @@
+{
+ "status": "COMPLETED",
+ "abort_reason": null,
+ "exit_code": 0,
+ "start": "2026-11-21T11:54:18Z",
+ "end": "2026-11-22T17:52:42Z",
+ "wall_seconds": 107904,
+ "epochs_completed": 600,
+ "median_epoch_seconds": 178.885772,
+ "peak_gpu_mem_used_mib": 12693,
+ "final_online_pancreas_dice": 0.863,
+ "results_folder": "/raid2/sidhart/pansegnet/runs_results/domrand",
+ "checkpoint": "/raid2/sidhart/pansegnet/runs_results/domrand/nnUNet/3d_fullres/Task210_PancreasT1MRI/nnTransUNetTrainerV2_DomRand__nnUNetPlansv2.1/fold_0/model_final_checkpoint.model"
+}
