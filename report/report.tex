@@ -101,12 +101,8 @@ External test & 3--5 (NWU 30, AHN 17, MCA 25) & final reporting only & 72 \\
 \caption{T1 data used. The external centres are never used to select a model or setting (exceptions are labelled transductive).}
 \end{table}
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.95\linewidth]{fig_protocol.pdf}
-\caption{Data split and evaluation protocol.}
-\end{figure}
-\begin{figure}[!tb]
 \centering\includegraphics[width=0.62\linewidth]{fig_split_pie.pdf}
-\caption{Split of the 385 labelled T1 cases: 250 training and 63 validation cases (centres 1--2) and 72 external test cases (centres 3--5).}
+\caption{Split of the 385 labelled T1 cases: 250 training and 63 validation cases (centres 1--2) and 72 external test cases (centres 3--5). The external centres are used for final reporting only.}
 \end{figure}
 
 %% ------------------------------------------------------------------ 4
@@ -116,12 +112,8 @@ A U-Net has an encoder that shrinks the volume step by step (what is present), a
 nnU-Net~\cite{nnunet} is not a new network but an automatic recipe: it resamples all scans to a common voxel size (here $4.4\times1.09\times1.09$ mm), chooses patch size and depth from the data and GPU memory (here $32\times224\times224$ voxels, five downsampling stages, batch size 2),
 normalises intensities per scan, trains with Dice plus cross-entropy loss with deep supervision, and predicts with sliding windows and mirror averaging.
 \begin{figure}[!tb]
-\centering\includegraphics[width=\linewidth]{fig_architecture.pdf}
-\caption{Network used. PanSegNet is the nnU-Net 3D U-Net with an attention block at the bottleneck; removing the block gives plain nnU-Net.}
-\end{figure}
-\begin{figure}[!tb]
-\centering\includegraphics[width=0.66\linewidth]{paper_fig2_architecture.jpeg}
-\caption{The authors' own diagram of PanSegNet (yellow: linear self-attention at the bottleneck), reproduced from Zhang et al.~\cite{pansegnet}, Fig.~2, under the CC BY 4.0 licence.}
+\centering\includegraphics[width=0.88\linewidth]{paper_fig2_architecture.jpeg}
+\caption{Architecture of PanSegNet (nnU-Net 3D U-Net with a linear self-attention block, yellow, at the bottleneck). Figure taken from the original paper\cite{pansegnet} (Fig.~2, CC BY 4.0). Plain nnU-Net is the same network without the yellow block; in our runs the input patch is $32\times224\times224$ voxels with five downsampling stages.}
 \end{figure}
 \textbf{How the attention block helps.} At the deepest level the volume is reduced to about $4\times7\times7$ positions. The block flattens them to about 200 tokens, adds position information and lets every token attend to every other token\cite{transformer} (Fig.~\ref{fig:attn}a).
 Each region can therefore use evidence from the whole volume, for example the layout of liver, spleen and vessels when placing the pancreas, whereas a convolution only sees a small neighbourhood. The ``linear'' variant reorders the computation (Fig.~\ref{fig:attn}b)

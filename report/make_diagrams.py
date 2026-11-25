@@ -32,32 +32,6 @@ def save(fig, name):
     fig.savefig(f'{OUT}/{name}.pdf'); fig.savefig(f'{OUT}/{name}.png', dpi=200); plt.close(fig)
 
 
-# ------------------------------------------------------------------ 1. architecture
-fig, ax = canvas(3.45)
-bw, bh = 0.66, 0.40
-enc = [(0.28 + 0.5 * i, 2.55 - 0.5 * i) for i in range(5)]
-dec = [(W - 0.28 - bw - 0.5 * i, 2.55 - 0.5 * i) for i in range(5)]
-for i, ((x, y), (dx, dy)) in enumerate(zip(enc, dec)):
-    box(ax, x, y, bw, bh, f'Stage {i + 1}\n2 x conv', fc=LBLUE, ec=BLUE, fs=6.6)
-    box(ax, dx, dy, bw, bh, f'Stage {i + 1}\n2 x conv', fc=LGREEN, ec=GREEN, fs=6.6)
-    arrow(ax, (x + bw + 0.03, y + bh / 2), (dx - 0.03, dy + bh / 2), color=GREY, ls='--', lw=0.8)
-for i in range(4):
-    (x, y), (nx, ny) = enc[i], enc[i + 1]
-    arrow(ax, (x + bw / 2 + 0.1, y - 0.02), (nx + bw / 2 - 0.1, ny + bh + 0.02), color=BLUE)
-    (dx, dy), (ux, uy) = dec[i + 1], dec[i]
-    arrow(ax, (dx + bw / 2 + 0.1, dy + bh + 0.02), (ux + bw / 2 - 0.1, uy - 0.02), color=GREEN)
-bx, bwid = 2.2, 2.45
-box(ax, bx, 0.02, bwid, 0.44, 'Bottleneck: 2 x conv, then attention block', fc=LORANGE, ec=ORANGE, fs=7.0, bold=True, lw=1.6)
-arrow(ax, (enc[4][0] + bw / 2, enc[4][1] - 0.02), (enc[4][0] + bw / 2, 0.48), color=BLUE)
-arrow(ax, (dec[4][0] + bw / 2, 0.48), (dec[4][0] + bw / 2, dec[4][1] - 0.02), color=GREEN)
-box(ax, 0.0, 1.05, 0.8, 0.62, 'Input\n32x224x224\nT1 MRI', fc='white', ec=GREY, fs=6.4)
-arrow(ax, (0.4, 1.7), (0.4, 2.53), color=GREY)
-box(ax, W - 0.8, 1.05, 0.8, 0.62, 'Output\npancreas vs\nbackground', fc='white', ec=GREY, fs=6.4)
-arrow(ax, (W - 0.4, 2.53), (W - 0.4, 1.7), color=GREY)
-ax.text(W / 2, 3.32, 'Dashed arrows: skip connections copy encoder features to the decoder at the same resolution', ha='center', fontsize=6.8, color=GREY)
-ax.text(bx + bwid + 0.12, 0.24, 'about 4 x 7 x 7 positions\n= about 200 tokens', fontsize=6.6, color=ORANGE, ha='left', va='center', fontweight='bold')
-save(fig, 'fig_architecture')
-
 # ------------------------------------------------------------------ 2. attention
 fig, ax = canvas(3.1)
 ax.text(0.0, 3.0, 'a) Attention block at the bottleneck', fontsize=7.8, fontweight='bold', va='center')
@@ -83,23 +57,6 @@ box(ax, 4.17, 0.32, 0.62, 0.62, 'V\nN x d', fc=LGREEN, ec=GREEN, fs=6.6); ax.tex
 box(ax, 5.03, 0.40, 0.46, 0.46, 'd x d', fc='#b9e3d3', ec=GREEN, fs=6.6); ax.text(5.58, 0.62, 'then x Q', fontsize=6.6, va='center')
 ax.text(3.35, 0.07, 'cost grows linearly with N; here N is only about 200', fontsize=6.6, color=GREEN, va='center')
 save(fig, 'fig_attention')
-
-# ------------------------------------------------------------------ 3. protocol
-fig, ax = canvas(2.55)
-box(ax, 0.0, 1.38, 2.55, 1.1, '', fc=LBLUE, ec=BLUE)
-ax.text(1.27, 2.30, 'Centres 1-2 (NYU, MCF)', ha='center', fontsize=7.2, fontweight='bold', color=BLUE)
-ax.text(1.27, 2.13, '313 labelled T1 cases', ha='center', fontsize=6.6, color=BLUE)
-box(ax, 0.12, 1.50, 1.55, 0.50, 'Training: 250', fc='white', ec=BLUE, fs=7.0)
-box(ax, 1.75, 1.50, 0.70, 0.50, 'Validation\n63', fc='white', ec=BLUE, fs=6.6)
-box(ax, 0.0, 0.06, 2.55, 1.10, '', fc=LORANGE, ec=ORANGE)
-ax.text(1.27, 0.98, 'Centres 3-5: external test', ha='center', fontsize=7.2, fontweight='bold', color=ORANGE)
-ax.text(1.27, 0.56, 'NWU 30, AHN 17, MCA 25 = 72 cases\nnever seen in training;\nfinal reporting only', ha='center', fontsize=6.6, linespacing=1.3)
-box(ax, 3.05, 0.85, 1.40, 0.95, 'Models\n(baseline, plain\nnnU-Net, variants)', fc=LGREY, ec=GREY, fs=6.8)
-box(ax, 5.10, 1.55, 1.75, 0.80, 'Internal evaluation\nrules and statistics\nfixed in advance', fc=LGREEN, ec=GREEN, fs=6.6)
-box(ax, 5.10, 0.18, 1.75, 0.80, 'External evaluation\nreport only; no\nmodel selection', fc=LGREEN, ec=GREEN, fs=6.6)
-arrow(ax, (2.58, 1.75), (3.03, 1.45)); arrow(ax, (4.47, 1.50), (5.08, 1.85)); arrow(ax, (4.47, 1.05), (5.08, 0.70)); arrow(ax, (2.58, 0.45), (5.08, 0.50), color=ORANGE, ls='--')
-ax.text(3.8, 0.22, 'inference only', fontsize=6.4, color=ORANGE, ha='center')
-save(fig, 'fig_protocol')
 
 # ------------------------------------------------------------------ 4. anatomy priors
 fig, ax = canvas(2.45)
