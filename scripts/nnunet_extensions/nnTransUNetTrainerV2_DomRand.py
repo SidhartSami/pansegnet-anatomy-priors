@@ -1,6 +1,6 @@
 """Arm C: PanSegNet with conventional domain randomisation (real images only, binary pancreas task, Task210).
 Identical to the baseline trainer in every respect (architecture, plans, loss, sampling, schedule, optimiser, final-epoch checkpoint) EXCEPT that four intensity/resolution augmentations are added to the
-TRAINING pipeline (EXPERIMENT_PLAN.md arm C; Ouyang et al. 2020 random convolution, Thaler et al. 2021, SynthSeg-style randomisation of contrast and resolution):
+TRAINING pipeline (the experiment plan arm C; Ouyang et al. 2020 random convolution, Thaler et al. 2021, SynthSeg-style randomisation of contrast and resolution):
   1. random monotone intensity remapping (p 0.5)            2. smooth multiplicative bias field (p 0.5)
   3. through-plane Gaussian blur along z, sigma 0.5-1.5 voxels (p 0.4)   4. random 3x3x3 convolution mixed with the original (p 0.5)
 Only the 'data' key is touched (labels never). Validation data is not augmented (the validation generator is nnU-Net's unchanged one). The baseline augmentation code is reused by an ASSERTED source patch

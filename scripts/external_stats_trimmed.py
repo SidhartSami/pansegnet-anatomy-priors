@@ -1,4 +1,4 @@
-"""Phase 2 comparisons restated with the calibrated procedures (see STATISTICS.md). The observed per-case Dice scores are unchanged; only the inference
+"""Phase 2 comparisons restated with the calibrated procedures (see docs/experiments/statistics.md). The observed per-case Dice scores are unchanged; only the inference
 is redone. The historical report (results/external_stats_report.txt, percentile bootstrap of the MEAN) is kept as it was and is NOT reliable for inference.
 
 For each model pair, pooled and per centre (paired, identical cases):

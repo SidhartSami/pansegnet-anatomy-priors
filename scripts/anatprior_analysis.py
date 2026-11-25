@@ -1,5 +1,5 @@
 """Analysis of anatomy-prior run 1 (experiment B) against the baseline (experiment A) on the same 63 validation cases. Reads results/anatprior_run1/pack.json
-(packed on the server by pack.py from the baseline and run summaries). Procedure of STATISTICS.md: 10%-trimmed mean of paired differences, percentile bootstrap + sign-flip."""
+(packed on the server by pack.py from the baseline and run summaries). Procedure of docs/experiments/statistics.md: 10%-trimmed mean of paired differences, percentile bootstrap + sign-flip."""
 import json
 import numpy as np
 from scipy.stats import wilcoxon

@@ -211,7 +211,7 @@ def render(lab, body, spacing, rng, mode='v2', bank=None, cfg=None, exclude_case
 
 
 def _render_v21(lab, body, spacing, rng, bank, cfg, exclude_case):
-    """v2_1: changes derived from the F1 findings on the CALIBRATION half only (see PROJECT_LOG 7d)."""
+    """v2_1: changes derived from the F1 findings on the CALIBRATION half only (see the project log 7d)."""
     shape = lab.shape
     st = bank.sample(rng, exclude=exclude_case)
     g = lambda key, name=None: bank.get(st, key, name)

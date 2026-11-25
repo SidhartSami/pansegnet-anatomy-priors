@@ -5,7 +5,7 @@ as the 19 MCF-RAS cases, but their headers have the x and y directions inverted.
 direction columns of the affine (LPS -> RAS), keeping the FOV centre. Only NEW files are written; originals, labels and
 all headers on disk are untouched. TotalSegmentator is then re-run exactly as in the survey (total_mr, full resolution).
 
-Pre-registered before running (see PROJECT_LOG.md):
+Pre-registered before running (see the project log):
   selection: 10 MCF-LPS cases, stratified (slice thickness > 6 mm, matrix 320, label-header group), seeded (seed 0);
              plus 3 negative controls (MCF-RAS cases with the SAME flip applied, expected to FAIL).
   acceptance: median pancreas Dice >= 0.5 and >= 7/10 cases >= 0.5 (the literal "all >= 0.5" is also reported; the

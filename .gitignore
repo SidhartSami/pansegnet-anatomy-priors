@@ -9,3 +9,13 @@ __pycache__/
 .env
 *.key
 *.pt
+_local/
+
+# LaTeX build files
+report/*.aux
+report/*.out
+report/*.toc
+report/*.synctex.gz
+
+# example cases are committed on purpose
+!data/sample/*.nii.gz

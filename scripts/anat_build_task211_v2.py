@@ -6,7 +6,7 @@ Rules enforced (and asserted per case):
   * TotalSegmentator's pancreas class is never read as a label;
   * only organs recommended by QC (valid in >= 90% of cases) become classes 2..K+1;
   * an organ that failed QC in a case is NOT taught as 'absent'. Its voxels stay 0 in the label map and the (case, organ) pair
-    is recorded in validity.json, to be masked out by the partial-label loss (see EXPERIMENT_PLAN.md, arm B);
+    is recorded in validity.json, to be masked out by the partial-label loss (see the experiment plan, arm B);
   * labels are saved with the original ground-truth header; images are symlinks to the untouched Task210 images.
 Run in the tsmr env: python anat_build_task211_v2.py
 """

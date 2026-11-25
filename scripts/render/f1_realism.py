@@ -77,7 +77,7 @@ def split_cases():
         A += cs[::2]
         Bc[centre] = cs[1::2]
     # INTERLEAVE the centres so that every prefix of B (the first 24 for F2, 40 and 80 for F1) is centre-balanced.
-    # (The first F1/F2 runs concatenated MCF then NYU, so their first 40/24 cases were all MCF: fixed here, see PROJECT_LOG 7e.)
+    # (The first F1/F2 runs concatenated MCF then NYU, so their first 40/24 cases were all MCF: fixed here, see the project log 7e.)
     B = [c for pair in zip(Bc['MCF'], Bc['NYU']) for c in pair]
     B += Bc['MCF'][len(Bc['NYU']):] + Bc['NYU'][len(Bc['MCF']):]
     return sorted(A), B

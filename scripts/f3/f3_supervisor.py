@@ -1,11 +1,11 @@
 """F3 supervisor (server side, one process in one tmux session; NOT a local watcher). Runs the four approved F3 arms SEQUENTIALLY:
-real-only -> synthetic-only v1 -> synthetic-only v2.1 -> mixed (p = 0.5) with the renderer chosen by the pre-specified rule (F3_SPEC.md section 2).
+real-only -> synthetic-only v1 -> synthetic-only v2.1 -> mixed (p = 0.5) with the renderer chosen by the pre-specified rule (the synthetic-data specification section 2).
 
 Per run it: checks that GPU 1 is idle (<= 1000 MiB; never GPU 0; waits at most 60 min, else stops), verifies that the libraries and configs are unchanged since the start,
 launches `nnUNet_train 3d_fullres nnTransUNetTrainerV2_F3 210 0` in its OWN results folder, samples GPU memory/utilisation every 30 s, parses the training log, enforces the
 hard 4 h limit and the abort conditions, and writes metrics.json / curves.json / timeline.jsonl / status.json. It stops the whole chain on any failure or abort and never restarts a run.
 Abort conditions: non-finite loss; free disk < 20 GB; real-only online Dice < 0.5 at epoch 20; projected end beyond the 4 h limit (judged from epoch 10); GPU not idle after 60 min;
-real-only final mean Dice < 0.80 (pipeline check of F3_SPEC.md section 6: the other arms are then not run, because their results could not be interpreted).
+real-only final mean Dice < 0.80 (pipeline check of the synthetic-data specification section 6: the other arms are then not run, because their results could not be interpreted).
 Usage (inside tmux): python f3_supervisor.py
 """
 import datetime
@@ -112,7 +112,7 @@ def parse_training_log(path):
 
 
 def abort_reason(arm, recs, elapsed_s):
-    """Pre-specified abort conditions (F3_SPEC.md section 7). Returns a reason string or None."""
+    """Pre-specified abort conditions (the synthetic-data specification section 7). Returns a reason string or None."""
     for r in recs:
         for k in ('train_loss', 'val_loss'):
             if r[k] is not None and not math.isfinite(r[k]):
@@ -261,7 +261,7 @@ def main():
             timeline(event='chain_stopped', arm=arm, status=rec['status'], reason=rec.get('abort_reason') or rec.get('reason'))
             break
         if arm == 'real' and rec['final_validation']['mean_dice'] < 0.80:
-            log(f'CHAIN STOPPED: real-only mean Dice {rec["final_validation"]["mean_dice"]:.4f} < 0.80 (pipeline check of F3_SPEC.md section 6)')
+            log(f'CHAIN STOPPED: real-only mean Dice {rec["final_validation"]["mean_dice"]:.4f} < 0.80 (pipeline check of the synthetic-data specification section 6)')
             timeline(event='chain_stopped', arm=arm, status='PIPELINE_CHECK_FAILED', reason='real-only mean Dice below 0.80')
             break
     else:
