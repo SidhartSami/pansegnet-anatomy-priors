@@ -1,0 +1,87 @@
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.0cm]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{center}
+{\large AI4009 -- Generative AI \quad|\quad Fall 2026 \quad|\quad Project Proposal\par}
+\vspace{0.5cm}
+{\LARGE\bfseries Reproducing PanSegNet for Pancreas Segmentation\\[3pt] on T1-Weighted MRI and Improving Cross-Centre Generalisation\par}
+\vspace{0.5cm}
+\begin{tabular}{@{}ll@{}}
+\textbf{Group members:} & Sidhart Sami (23I-2527) \\
+                         & Aliyan Maunawwar (23I-0641) \\
+                         & Hadi Armughan (23K-0041) \\
+\textbf{Instructor:}     & Dr. Usman Ali \\
+\end{tabular}
+\end{center}
+\vspace{2pt}\hrule\vspace{6pt}
+
+\section{Problem and application}
+Accurate outlines of the pancreas on MRI support volume measurement, follow-up of pancreatic disease and treatment planning. Manual outlining is slow and observers disagree. Automatic segmentation is difficult because the pancreas is small,
+irregular and has low contrast against neighbouring tissue. A further practical problem is that models trained at a few hospitals often perform worse on scans from other hospitals, which limits clinical use.
+Our project applies deep-learning segmentation to the pancreas as an organ (pancreas versus background) on T1-weighted MRI and studies how its reliability on unseen centres can be improved.
+
+\section{Selected research paper}
+Z.~Zhang, E.~Keles, G.~Durak, et al., and U.~Bagci. \emph{Large-scale multi-center CT and MRI segmentation of pancreas with deep learning}. Medical Image Analysis, vol.~99, 103382, 2025.
+DOI: \url{https://doi.org/10.1016/j.media.2024.103382}; arXiv: \url{https://arxiv.org/abs/2405.12367}.
+Code: \url{https://github.com/NUBagciLab/PaNSegNet}. Data (PanSegData): \url{https://osf.io/kysnj/}.
+
+\section{Summary of the paper}
+\textbf{Objective.} To provide a large public multi-centre MRI pancreas dataset and a segmentation model that performs well on CT and on T1- and T2-weighted MRI, including on centres not used for training.
+
+\textbf{Method.} The model, PanSegNet, builds on nnU-Net, a self-configuring 3D U-Net framework, and adds a linear-attention block at the network bottleneck so that features can use information from the whole volume at low computational cost.
+Models are trained on two centres and evaluated with cross-validation and on further external centres.
+
+\textbf{Main contribution.} The largest public MRI pancreas dataset at the time of publication, a strong open model and code, and an evaluation across centres and imaging modalities.
+
+\section{Part of the paper we will implement}
+We will implement and run the T1-weighted MRI part of the paper using the authors' public code: data preparation in nnU-Net format, training of PanSegNet on the training centres, and evaluation on held-out cases from those centres and on the external centres.
+To judge the contribution of the attention block, we will also train a plain nnU-Net with the same schedule. CT and T2-weighted MRI are not part of our implementation.
+
+\section{Our own contribution}
+Beyond the reproduction, we will investigate whether data-centric and generative ideas improve segmentation and cross-centre robustness, each tested under identical conditions against the reproduced baseline:
+\begin{itemize}
+\item \emph{Anatomical context}: additional supervision from neighbouring organs, obtained with an automatic segmentation tool and used with care where it is unreliable.
+\item \emph{Generative and augmentation components}: synthetic training images generated from label maps, and randomisation of image appearance during training.
+\item \emph{Inference-time and combination strategies}: intensity correction before prediction, and combining several independently trained models.
+\end{itemize}
+The exact set of experiments will be decided by feasibility and by what the early results show; every experiment will be judged with decision rules written down before it is run.
+
+\section{Dataset and evaluation approach}
+\textbf{Dataset.} PanSegData (public, Open Science Framework, licence CC BY-NC 4.0): T1-weighted abdominal MRI from five centres with expert pancreas labels. Two centres are used for training and internal validation; the remaining three are kept as external test centres. No private data will be used.
+
+\textbf{Evaluation.} Dice overlap, 95th-percentile Hausdorff distance, average symmetric surface distance, precision and recall, on the same validation cases for every model. Models are compared case by case with robust paired statistics and confidence intervals.
+The external centres are used for final reporting only and never to choose a model or setting. Run-to-run variability will be estimated with repeated runs so that small differences are not over-interpreted.
+Results will be compared with the paper's reported values where the setting is comparable.
+
+\section{Planned deviations from the paper and justification}
+\begin{itemize}
+\item \emph{One cross-validation fold} instead of five, because of limited GPU time; this will be stated clearly and its effect on certainty discussed.
+\item \emph{T1-weighted MRI only}, to keep the study feasible and focused.
+\item \emph{Additional experiments} (above) that the paper does not contain, since the aim is to examine what limits cross-centre performance.
+\item \emph{Comparison with a plain nnU-Net}, to separate the effect of the attention block from the effect of the nnU-Net recipe.
+\end{itemize}
+
+\section{Resources, risks and deliverables}
+\textbf{Resources.} A shared research GPU server (training of one model takes about half a day), the authors' public code, and the public dataset.
+\textbf{Risks.} Gains over a strong baseline may be small or within run-to-run noise; synthetic data may not transfer to real scans; shared compute may limit the number of runs. We will report negative results as well as positive ones.
+\textbf{Deliverables.} A code repository with documentation, trained model checkpoints, a project report and a presentation.
+
+\begin{thebibliography}{9}\small
+\bibitem{p} Z. Zhang, E. Keles, G. Durak, et al., and U. Bagci. Large-scale multi-center CT and MRI segmentation of pancreas with deep learning. \emph{Medical Image Analysis}, 99:103382, 2025.
+\bibitem{n} F. Isensee, P. F. Jaeger, S. A. A. Kohl, J. Petersen, K. H. Maier-Hein. nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation. \emph{Nature Methods}, 18:203--211, 2021.
+\bibitem{u} O. Ronneberger, P. Fischer, T. Brox. U-Net: convolutional networks for biomedical image segmentation. \emph{MICCAI}, 2015.
+\end{thebibliography}
+
+\end{document}
