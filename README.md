@@ -245,7 +245,7 @@ A GPU run of 600 epochs takes about 13 to 15 hours on one GPU (about 82 s per ep
 | Path | Content |
 |---|---|
 | `README.md` | This document |
-| `report/` | Final project report (`report.pdf`), LaTeX source, diagram generator and figures |
+| `report/` | Final project report (`report.pdf`), LaTeX source and figures |
 | `docs/paper/` | Copy of the original paper (Zhang et al., 2025; CC BY) |
 | `docs/experiments/` | Per-experiment reports: ensembling and adaptation, anatomy priors, synthetic data, statistics, loss definition |
 | `docs/figures/` | Figures used in this README and the qualitative overlays |
