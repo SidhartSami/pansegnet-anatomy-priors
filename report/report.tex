@@ -34,7 +34,7 @@
 \textbf{Group members:} & Sidhart Sami (23I-2527) \\
                          & Aliyan Maunawwar (23I-0641) \\
                          & Hadi Armughan (23K-0041) \\[6pt]
-\textbf{Course:}         & AI4009 Generative AI, Fall 2026 \\
+\textbf{Course:}         & AI4009 Generative AI, Fall 2026 (Section BCS-7A) \\
 \textbf{Instructor:}     & Dr. Usman Ali \\
 \textbf{Date:}           & November 2026 \\[6pt]
 \textbf{Code and models:}& \gh \\
@@ -250,17 +250,6 @@ We reproduced PanSegNet on T1 MRI (Dice 0.8505 against 85.0) and showed a six-po
 while ensembling independently trained models and a single self-trained network (transductive: it saw the unlabelled test images) gave a small, consistent gain just under our pre-set threshold (about 0.4 Dice points internally and externally, with lower boundary error). In our reproduction the attention block showed no measurable advantage over plain nnU-Net; this is an observation from one fold, one run per model and unseeded originals, not proof that the block is useless.
 The result is modest, but the protocol, negative findings and released checkpoints let others build on it.
 
-\section*{Contributions}
-\small
-\begin{tabular}{@{}p{3.6cm}p{11cm}@{}}
-\toprule
-Member 1 & [Describe contribution: e.g. reproduction, training runs, evaluation] \\
-Member 2 & [Describe contribution: e.g. anatomy-prior and synthetic-data experiments] \\
-Member 3 & [Describe contribution: e.g. ensembling, statistics, report] \\
-\bottomrule
-\end{tabular}
-
-\normalsize
 \section*{Reproducibility}
 Code, reports, results, figures, the original paper and the released checkpoints (with SHA-256 hashes and a restore script) are in \gh. Data: PanSegData at \url{https://osf.io/kysnj/} (see the repository README for download instructions).
 The upstream PanSegNet code is at \url{https://github.com/NUBagciLab/PaNSegNet} and is kept unmodified in \texttt{third\_party/}.
