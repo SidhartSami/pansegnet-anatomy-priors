@@ -120,7 +120,7 @@ normalises intensities per scan, trains with Dice plus cross-entropy loss with d
 \caption{Network used. PanSegNet is the nnU-Net 3D U-Net with an attention block at the bottleneck; removing the block gives plain nnU-Net.}
 \end{figure}
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.86\linewidth]{paper_fig2_architecture.jpeg}
+\centering\includegraphics[width=0.66\linewidth]{paper_fig2_architecture.jpeg}
 \caption{The authors' own diagram of PanSegNet (yellow: linear self-attention at the bottleneck), reproduced from Zhang et al.~\cite{pansegnet}, Fig.~2, under the CC BY 4.0 licence.}
 \end{figure}
 \textbf{How the attention block helps.} At the deepest level the volume is reduced to about $4\times7\times7$ positions. The block flattens them to about 200 tokens, adds position information and lets every token attend to every other token\cite{transformer} (Fig.~\ref{fig:attn}a).
