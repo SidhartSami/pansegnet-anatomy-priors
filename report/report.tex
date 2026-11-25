@@ -119,6 +119,10 @@ normalises intensities per scan, trains with Dice plus cross-entropy loss with d
 \centering\includegraphics[width=\linewidth]{fig_architecture.pdf}
 \caption{Network used. PanSegNet is the nnU-Net 3D U-Net with an attention block at the bottleneck; removing the block gives plain nnU-Net.}
 \end{figure}
+\begin{figure}[!tb]
+\centering\includegraphics[width=0.86\linewidth]{paper_fig2_architecture.jpeg}
+\caption{The authors' own diagram of PanSegNet (yellow: linear self-attention at the bottleneck), reproduced from Zhang et al.~\cite{pansegnet}, Fig.~2, under the CC BY 4.0 licence.}
+\end{figure}
 \textbf{How the attention block helps.} At the deepest level the volume is reduced to about $4\times7\times7$ positions. The block flattens them to about 200 tokens, adds position information and lets every token attend to every other token\cite{transformer} (Fig.~\ref{fig:attn}a).
 Each region can therefore use evidence from the whole volume, for example the layout of liver, spleen and vessels when placing the pancreas, whereas a convolution only sees a small neighbourhood. The ``linear'' variant reorders the computation (Fig.~\ref{fig:attn}b)
 so that cost grows linearly in the number of tokens instead of quadratically~\cite{linattn}. With only about 200 tokens the saving is small, so the practical question is whether global context at this single location helps. The block adds about 13 M parameters (44 M against 31 M).
@@ -262,7 +266,7 @@ The upstream PanSegNet code is at \url{https://github.com/NUBagciLab/PaNSegNet} 
 \bibitem{pansegnet} Z. Zhang, E. Keles, G. Durak, et al., and U. Bagci. Large-scale multi-center CT and MRI segmentation of pancreas with deep learning. \emph{Medical Image Analysis}, 99:103382, 2025. doi:10.1016/j.media.2024.103382. arXiv:2405.12367.
 \bibitem{nnunet} F. Isensee, P. F. Jaeger, S. A. A. Kohl, J. Petersen, K. H. Maier-Hein. nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation. \emph{Nature Methods}, 18:203--211, 2021.
 \bibitem{unet} O. Ronneberger, P. Fischer, T. Brox. U-Net: convolutional networks for biomedical image segmentation. \emph{MICCAI}, 2015.
-\bibitem{linattn} A. Katharopoulos, A. Vyas, N. Pappas, F. Fleuret. Transformers are RNNs: fast autoregressive transformers with linear attention. \emph{ICML}, 2020.
+\bibitem{linattn} Z. Shen, M. Zhang, H. Zhao, S. Yi, H. Li. Efficient attention: attention with linear complexities. \emph{WACV}, 2021.
 \bibitem{transformer} A. Vaswani et al. Attention is all you need. \emph{NeurIPS}, 2017.
 \bibitem{totalseg} J. Wasserthal et al. TotalSegmentator: robust segmentation of 104 anatomic structures in CT images. \emph{Radiology: Artificial Intelligence}, 2023. (MRI version: Akinci D'Antonoli et al., 2025.)
 \bibitem{synthseg} B. Billot et al. SynthSeg: segmentation of brain MRI scans of any contrast and resolution without retraining. \emph{Medical Image Analysis}, 2023.
