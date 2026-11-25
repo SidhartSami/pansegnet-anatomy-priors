@@ -31,10 +31,11 @@
 {\large Anatomical priors, synthetic data, appearance randomisation, ensembling and self-training\\ under a controlled, pre-specified evaluation protocol\par}
 \vspace{1.6cm}
 \begin{tabular}{@{}ll@{}}
-\textbf{Group members:} & Member 1 -- Name (Roll number) \\
-                         & Member 2 -- Name (Roll number) \\
-                         & Member 3 -- Name (Roll number) \\[6pt]
+\textbf{Group members:} & Sidhart Sami (23I-2527) \\
+                         & Aliyan Maunawwar (23I-0641) \\
+                         & Hadi Armgahan (23K-0041) \\[6pt]
 \textbf{Course:}         & AI4009 Generative AI, Fall 2026 \\
+\textbf{Instructor:}     & Dr. Usman Ali \\
 \textbf{Date:}           & November 2026 \\[6pt]
 \textbf{Code and models:}& \gh \\
 \textbf{Selected paper:} & Zhang et al., \emph{Large-Scale Multi-Center CT and MRI Segmentation of Pancreas}\\
@@ -46,8 +47,8 @@
 \small\textbf{Abstract.}
 Automatic pancreas segmentation on MRI is clinically useful but difficult. PanSegNet (Zhang et al., 2025) reports a Dice score of 85.0 on T1-weighted MRI.
 We reproduce this on a centre-based split (Dice 0.8505 on 63 held-out cases) and show that the same model reaches only 0.788 on 72 cases from three unseen centres.
-We test five modifications under rules fixed before each run: neighbouring-organ supervision, synthetic training images, appearance randomisation, test-time intensity correction and model combination, plus a self-training variant.
-A plain nnU-Net matches the attention-augmented PanSegNet in our single-fold reproduction. Only combining independently trained models gives a consistent gain: a six-model ensemble raises mean Dice from 0.8505 to 0.8587 internally and from 0.7878 to 0.7952 externally
+We test five modifications under rules fixed before each run: neighbouring-organ supervision, synthetic training images, appearance randomisation, test-time intensity correction and model combination, plus a self-training variant that sees the unlabelled test images (transductive).
+A plain nnU-Net matches the attention-augmented PanSegNet in our single-fold reproduction. Only combining independently trained models gives a consistent but small gain, just under our pre-set threshold: a six-model ensemble raises mean Dice from 0.8505 to 0.8587 internally and from 0.7878 to 0.7952 externally
 (trimmed paired gains of $+0.40$ and $+0.44$ Dice points, both $p<0.001$), with lower boundary error. The remaining ideas do not exceed run-to-run noise (about 0.14 points). Negative results and limitations are reported in full.
 \end{minipage}
 \vspace{1cm}
@@ -125,7 +126,7 @@ so that cost grows linearly in the number of tokens instead of quadratically~\ci
 \subsection{Our approach: modifications and evaluation}
 \textbf{Evaluation protocol.} The same fold, validation cases, metrics (Dice, 95th-percentile Hausdorff distance HD95, average symmetric surface distance ASSD, precision, recall) and inference settings (mirror averaging, final-epoch checkpoint, no post-processing) are used for every model.
 Paired Dice differences are summarised by a 10\%-trimmed mean (robust to a few extreme cases) with a bootstrap interval and a sign-flip test. Decision rules were fixed before each run: a modification counts as an improvement only if the external trimmed gain is at least $+0.5$ Dice points with an interval excluding zero, internal Dice does not fall by more than 0.5 points, and HD95 and ASSD are not worse.
-A baseline repeat with a recorded seed measures the noise floor.
+A baseline repeat with a recorded seed measures the noise floor. Tables use the 0--1 Dice scale; prose quotes gains in Dice points (0.01 equals one point).
 
 \textbf{Modifications.}
 \begin{enumerate}[label=(\arabic*)]
@@ -168,7 +169,7 @@ Authors' released weights & -- & -- & -- & 0.7904 \\
 \end{tabular}
 \caption{Reproduction on fold 0 (63 cases) and on the three external centres (72 cases, pooled).}
 \end{table}
-Our PanSegNet scores 0.8505 against the published 85.0, and agrees with the authors' own weights on centres neither saw. PanSegNet and plain nnU-Net are not distinguishable (paired Wilcoxon $p=0.71$--$0.93$) and longer training does not help.
+Our PanSegNet scores 0.8505, which matches the 85.0 in the paper's abstract (the paper's Table~7 lists 86.02 for the same model, apparently on a different evaluation set), and agrees with the authors' own weights on centres neither saw. PanSegNet and plain nnU-Net are not distinguishable (paired Wilcoxon $p=0.71$--$0.93$) and longer training does not help.
 The drop from internal to external centres is about six points, and about nine at the lowest-scoring centre (MCA).
 
 \subsection{Modifications}
@@ -183,7 +184,7 @@ Synthetic images & Synthetic-only models reach 0.26--0.34 Dice on real scans; mi
 Appearance randomisation & Internal 0.8564 ($p=0.52$), external 0.7905 ($p=0.41$); internal HD95 7.05 against 6.37 mm. No gain. \\
 Test-time N4 correction & Unchanged (external 0.7867 against 0.7878). With histogram matching clearly worse (external 0.7627). \\
 Baseline repeat (seed) & 0.8519: differs by 0.0014 from the baseline, the noise floor. \\
-\textbf{Ensemble (six models)} & \textbf{Internal 0.8587, external 0.7952; consistent gain on both cohorts (below).} \\
+\textbf{Ensemble (six models)} & \textbf{Internal 0.8587, external 0.7952; small consistent gain on both cohorts, just under the pre-set bar (below).} \\
 Self-training (transductive) & Internal 0.8576; external 0.7952, the same as the ensemble in a single network. \\
 \bottomrule
 \end{tabular}
@@ -205,8 +206,8 @@ External (72 cases) & 0.7878 $\to$ 0.7952 & 10.07 $\to$ 7.26 & 2.36 $\to$ 1.96 &
 \end{tabular}
 \caption{Six-model ensemble against the baseline. Trimmed paired Dice gain $+0.0040$ [$+0.0021,+0.0072$] internal and $+0.0044$ [$+0.0022,+0.0067$] external, both $p<0.001$.}
 \end{table}
-The ensemble improves Dice, boundary error, precision and recall on both cohorts. The gain is slightly below the $+0.5$-point bar set in advance, and part of it is ordinary averaging: two seeds of the same model already give $+0.14$ (internal) and $+0.18$ (external).
-A four-model ensemble fixed before any ensemble result was seen gives $+0.0036$ on both cohorts.
+The ensemble improves Dice, boundary error, precision and recall on both cohorts. The gain is slightly below the $+0.5$-point bar set in advance, and part of it is ordinary averaging: two seeds of the same model already give gains of 0.14 (internal) and 0.18 (external) Dice points.
+A four-model ensemble fixed before any ensemble result was seen gives $+0.0036$ (0.36 points) on both cohorts.
 \begin{figure}[!tb]
 \centering
 \includegraphics[width=0.49\linewidth]{fig_ensemble_curve.png}\hfill\includegraphics[width=0.49\linewidth]{fig_centres.png}
@@ -237,7 +238,7 @@ and variance reduction (ensembling, self-training). Only variance reduction help
 \begin{itemize}
 \item One of five folds, one run per model (two for the baseline); differences below about 0.15 Dice points cannot be told from run-to-run noise. ``No detectable difference'' is not equivalence.
 \item The original PanSegNet and plain nnU-Net runs were not seeded; later runs have recorded seeds. The two architectures were therefore not compared under the same seed.
-\item The ensemble gain ($+0.40$ internal, $+0.44$ external) is below our pre-set $+0.5$-point bar; part of it is ordinary averaging. The six-model set was assembled after the models existed; the pre-specified four-model ensemble gives $+0.36$.
+\item The ensemble gain ($+0.0040$ internal, $+0.0044$ external, i.e. 0.40 and 0.44 points) is below our pre-set $+0.5$-point bar; part of it is ordinary averaging. The six-model set was assembled after the models existed; the pre-specified four-model ensemble gives $+0.0036$ (0.36 points).
 \item Self-training results are transductive. 63 internal and 72 external cases; intervals reflect case sampling only. The external gap is not closed by any approach tested.
 \item Lessons: fix decision rules before running, measure the noise floor, report negative results, and verify that automatic pseudo-labels are valid before using them (half of the scans initially failed because of image headers).
 \item Further work: five folds with several seeds and a pre-declared equivalence margin; learning-curve and few-shot adaptation experiments (in progress at submission); correspondence with the authors about their baseline configuration.
@@ -246,7 +247,7 @@ and variance reduction (ensembling, self-training). Only variance reduction help
 %% ------------------------------------------------------------------ 8
 \section{Conclusion}
 We reproduced PanSegNet on T1 MRI (Dice 0.8505 against 85.0) and showed a six-point drop on unseen centres. Under pre-specified rules, anatomy priors, synthetic images, appearance randomisation and test-time corrections gave no improvement beyond noise,
-while ensembling independently trained models and a single self-trained network gave a small, consistent gain (about 0.4 Dice points internally and externally, with lower boundary error). In our reproduction the attention block showed no measurable advantage over plain nnU-Net.
+while ensembling independently trained models and a single self-trained network (transductive: it saw the unlabelled test images) gave a small, consistent gain just under our pre-set threshold (about 0.4 Dice points internally and externally, with lower boundary error). In our reproduction the attention block showed no measurable advantage over plain nnU-Net; this is an observation from one fold, one run per model and unseeded originals, not proof that the block is useless.
 The result is modest, but the protocol, negative findings and released checkpoints let others build on it.
 
 \section*{Contributions}

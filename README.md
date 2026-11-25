@@ -303,7 +303,8 @@ This repository:
 ```bibtex
 @misc{pansegnet_repro_2026,
   title        = {Reproducing and Extending {PanSegNet} for Pancreas Segmentation on T1-Weighted {MRI}},
-  author       = {SidhartSami and collaborators},
+  author       = {Sami, Sidhart and Maunawwar, Aliyan and Armgahan, Hadi},
+  url          = {https://github.com/SidhartSami/pansegnet-anatomy-priors},
   year         = {2026},
   howpublished = {Private research repository, Generative AI course project (AI4009)}
 }
