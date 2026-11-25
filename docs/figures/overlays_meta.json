@@ -1,0 +1,132 @@
+{
+ "MCF_0034": {
+  "set": "val",
+  "kind": "gain",
+  "slice": 21,
+  "dice3d": {
+   "baseline": 0.651797906235776,
+   "ensemble": 0.8027210884353742
+  },
+  "dice_slice": {
+   "baseline": 0.19121447028423771,
+   "ensemble": 0.4199395770392749
+  }
+ },
+ "MCF_0114": {
+  "set": "val",
+  "kind": "gain",
+  "slice": 12,
+  "dice3d": {
+   "baseline": 0.7649006622516556,
+   "ensemble": 0.8249985204474167
+  },
+  "dice_slice": {
+   "baseline": 0.9046534331272372,
+   "ensemble": 0.9149076517150396
+  }
+ },
+ "NYU_0070": {
+  "set": "val",
+  "kind": "gain",
+  "slice": 21,
+  "dice3d": {
+   "baseline": 0.7848005450003784,
+   "ensemble": 0.8390228866456038
+  },
+  "dice_slice": {
+   "baseline": 0.7575510204081632,
+   "ensemble": 0.8426150121065376
+  }
+ },
+ "NYU_0139": {
+  "set": "val",
+  "kind": "gain",
+  "slice": 18,
+  "dice3d": {
+   "baseline": 0.6573560925145939,
+   "ensemble": 0.7014467338886453
+  },
+  "dice_slice": {
+   "baseline": 0.38967136150234744,
+   "ensemble": 0.40093240093240096
+  }
+ },
+ "NYU_0095": {
+  "set": "val",
+  "kind": "loss",
+  "slice": 17,
+  "dice3d": {
+   "baseline": 0.6865177832919769,
+   "ensemble": 0.6716818914562064
+  },
+  "dice_slice": {
+   "baseline": 0.7473460721868365,
+   "ensemble": 0.7568710359408034
+  }
+ },
+ "NWU_0004": {
+  "set": "ext",
+  "kind": "gain",
+  "slice": 36,
+  "dice3d": {
+   "baseline": 0.2831724399015711,
+   "ensemble": 0.5129008056887497
+  },
+  "dice_slice": {
+   "baseline": 0.54778469425119,
+   "ensemble": 0.5618060695780903
+  }
+ },
+ "MCA_0024": {
+  "set": "ext",
+  "kind": "gain",
+  "slice": 83,
+  "dice3d": {
+   "baseline": 0.6906221547799697,
+   "ensemble": 0.7389975947474485
+  },
+  "dice_slice": {
+   "baseline": 0.8303249097472925,
+   "ensemble": 0.8215568862275449
+  }
+ },
+ "MCA_0016": {
+  "set": "ext",
+  "kind": "gain",
+  "slice": 63,
+  "dice3d": {
+   "baseline": 0.6465099703562114,
+   "ensemble": 0.6722652816620056
+  },
+  "dice_slice": {
+   "baseline": 0.6713718570798412,
+   "ensemble": 0.6795434591747147
+  }
+ },
+ "NWU_0024": {
+  "set": "ext",
+  "kind": "gain",
+  "slice": 43,
+  "dice3d": {
+   "baseline": 0.7928164161356221,
+   "ensemble": 0.8168839614753337
+  },
+  "dice_slice": {
+   "baseline": 0.8536096256684492,
+   "ensemble": 0.8536096256684492
+  }
+ },
+ "MCA_0010": {
+  "set": "ext",
+  "kind": "loss",
+  "slice": 90,
+  "dice3d": {
+   "baseline": 0.45559204318121765,
+   "ensemble": 0.4064564256138037
+  },
+  "dice_slice": {
+   "baseline": 0.8172086447182387,
+   "ensemble": 0.7432120674356699
+  }
+ }
+}

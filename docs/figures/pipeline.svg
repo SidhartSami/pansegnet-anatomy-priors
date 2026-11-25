@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 250" width="920" height="250" role="img" aria-labelledby="t d">
+  <title id="t">Study pipeline</title>
+  <desc id="d">T1 MRI scans from five centres feed a reproduced PanSegNet baseline and four modifications, which are combined by an ensemble and evaluated on internal validation and external centres.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#555"/></marker>
+    <style>
+      .b{fill:#f4f6f8;stroke:#44546a;stroke-width:1.4}
+      .h{fill:#e6f0f8;stroke:#0072B2;stroke-width:1.4}
+      .g{fill:#e3f4ee;stroke:#009E73;stroke-width:1.4}
+      .t{font:600 13px 'Helvetica Neue',Arial,sans-serif;fill:#1b2733}
+      .s{font:11px 'Helvetica Neue',Arial,sans-serif;fill:#44546a}
+      .l{stroke:#555;stroke-width:1.5;fill:none}
+    </style>
+  </defs>
+  <rect class="b" x="10" y="70" width="170" height="110" rx="8"/>
+  <text class="t" x="95" y="100" text-anchor="middle">T1 MRI data</text>
+  <text class="s" x="95" y="120" text-anchor="middle">Training: centres 1-2</text>
+  <text class="s" x="95" y="136" text-anchor="middle">Fold 0: 250 train, 63 val</text>
+  <text class="s" x="95" y="152" text-anchor="middle">External: centres 3-5 (72)</text>
+  <rect class="h" x="250" y="10" width="200" height="60" rx="8"/>
+  <text class="t" x="350" y="35" text-anchor="middle">Reproduction</text>
+  <text class="s" x="350" y="52" text-anchor="middle">PanSegNet, nnU-Net (600/1000 ep)</text>
+  <rect class="h" x="250" y="90" width="200" height="70" rx="8"/>
+  <text class="t" x="350" y="113" text-anchor="middle">Modifications tested</text>
+  <text class="s" x="350" y="130" text-anchor="middle">anatomy priors, synthetic data,</text>
+  <text class="s" x="350" y="145" text-anchor="middle">appearance randomisation, test-time fixes</text>
+  <rect class="h" x="250" y="180" width="200" height="60" rx="8"/>
+  <text class="t" x="350" y="205" text-anchor="middle">Self-training</text>
+  <text class="s" x="350" y="222" text-anchor="middle">pseudo-labels, transductive</text>
+  <rect class="g" x="520" y="75" width="170" height="100" rx="8"/>
+  <text class="t" x="605" y="105" text-anchor="middle">Ensemble</text>
+  <text class="s" x="605" y="125" text-anchor="middle">average probabilities of</text>
+  <text class="s" x="605" y="141" text-anchor="middle">independently trained models</text>
+  <rect class="b" x="750" y="75" width="160" height="100" rx="8"/>
+  <text class="t" x="830" y="105" text-anchor="middle">Evaluation</text>
+  <text class="s" x="830" y="125" text-anchor="middle">Dice, HD95, ASSD,</text>
+  <text class="s" x="830" y="141" text-anchor="middle">precision, recall;</text>
+  <text class="s" x="830" y="157" text-anchor="middle">paired robust statistics</text>
+  <path class="l" d="M180 110 L250 45" marker-end="url(#a)"/>
+  <path class="l" d="M180 125 L250 125" marker-end="url(#a)"/>
+  <path class="l" d="M180 140 L250 205" marker-end="url(#a)"/>
+  <path class="l" d="M450 45 L520 105" marker-end="url(#a)"/>
+  <path class="l" d="M450 125 L520 125" marker-end="url(#a)"/>
+  <path class="l" d="M450 210 L520 148" marker-end="url(#a)"/>
+  <path class="l" d="M690 125 L750 125" marker-end="url(#a)"/>
+</svg>
