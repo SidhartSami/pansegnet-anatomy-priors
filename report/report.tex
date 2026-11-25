@@ -119,7 +119,7 @@ normalises intensities per scan, trains with Dice plus cross-entropy loss with d
 Each region can therefore use evidence from the whole volume, for example the layout of liver, spleen and vessels when placing the pancreas, whereas a convolution only sees a small neighbourhood. The ``linear'' variant reorders the computation (Fig.~\ref{fig:attn}b)
 so that cost grows linearly in the number of tokens instead of quadratically~\cite{linattn}. With only about 200 tokens the saving is small, so the practical question is whether global context at this single location helps. The block adds about 13 M parameters (44 M against 31 M).
 \begin{figure}[!tb]
-\centering\includegraphics[width=\linewidth]{fig_attention.pdf}
+\centering\includegraphics[width=\linewidth]{fig_attention.png}
 \caption{(a) The attention block. (b) Standard versus linear attention.}\label{fig:attn}
 \end{figure}
 
@@ -138,15 +138,15 @@ The pancreas labels are always the expert labels. The automatic tool initially f
 \item \emph{Self-training.} A model is trained on the 250 real cases plus the 72 external images with ensemble pseudo-labels (Fig.~\ref{fig:ens}b); the external expert labels are never used in training (pseudo-labelling\cite{lee}). This is transductive: the model sees the test images, so its external results are adaptation results.
 \end{enumerate}
 \begin{figure}[!tb]
-\centering\includegraphics[width=\linewidth]{fig_anatomy_prior.pdf}
+\centering\includegraphics[width=\linewidth]{fig_anatomy_prior.png}
 \caption{Anatomy-prior supervision with reliability-aware loss.}\label{fig:prior}
 \end{figure}
 \begin{figure}[!tb]
-\centering\includegraphics[width=\linewidth]{fig_generative.pdf}
-\caption{Generative components tested: synthetic images from label maps, and appearance randomisation of real images.}\label{fig:gen}
+\centering\includegraphics[width=\linewidth]{fig_generative.png}
+\caption{Generative components tested: (a) synthetic images from label maps, (b) appearance randomisation of real images. The run-to-run noise in panel (b) is about 0.14 Dice points, i.e.\ 0.0014 on the 0--1 Dice scale.}\label{fig:gen}
 \end{figure}
 \begin{figure}[!tb]
-\centering\includegraphics[width=\linewidth]{fig_ensemble_selftrain.pdf}
+\centering\includegraphics[width=\linewidth]{fig_ensemble_selftrain.png}
 \caption{(a) Ensembling. (b) Self-training with ensemble pseudo-labels.}\label{fig:ens}
 \end{figure}
 
