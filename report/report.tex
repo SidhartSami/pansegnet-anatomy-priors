@@ -43,16 +43,27 @@
 \textbf{Dataset:}        & PanSegData, \url{https://osf.io/kysnj/}
 \end{tabular}
 \vfill
-\begin{minipage}{0.88\textwidth}
-\small\textbf{Abstract.}
+\end{titlepage}
+
+%% ------------------------------------------------------------------ abstract (own page)
+\thispagestyle{empty}
+\vspace*{2.5cm}
+\begin{center}\Large\bfseries Abstract\end{center}
+\vspace{4pt}
 Automatic pancreas segmentation on MRI is clinically useful but difficult. PanSegNet (Zhang et al., 2025) reports a Dice score of 85.0 on T1-weighted MRI.
 We reproduce this on a centre-based split (Dice 0.8505 on 63 held-out cases) and show that the same model reaches only 0.788 on 72 cases from three unseen centres.
-We test five modifications under rules fixed before each run: neighbouring-organ supervision, synthetic training images, appearance randomisation, test-time intensity correction and model combination, plus a self-training variant that sees the unlabelled test images (transductive).
-A plain nnU-Net matches the attention-augmented PanSegNet in our single-fold reproduction. Only combining independently trained models gives a consistent but small gain, just under our pre-set threshold: a six-model ensemble raises mean Dice from 0.8505 to 0.8587 internally and from 0.7878 to 0.7952 externally
-(trimmed paired gains of $+0.40$ and $+0.44$ Dice points, both $p<0.001$), with lower boundary error. The remaining ideas do not exceed run-to-run noise (about 0.14 points). Negative results and limitations are reported in full.
-\end{minipage}
-\vspace{1cm}
-\end{titlepage}
+
+Under decision rules fixed before the experiments, we test neighbouring-organ supervision, synthetic training images, appearance randomisation, test-time intensity correction, model ensembling, transductive self-training (which sees the unlabelled test images)
+and few-shot adaptation to the unseen centres, and we measure how performance depends on the amount of training data. A plain nnU-Net shows no detectable difference from the attention-augmented PanSegNet in our single-fold reproduction.
+Supervision, synthetic data, randomisation and intensity correction do not exceed run-to-run noise (about 0.14 Dice points). A six-model ensemble gives a consistent but small gain, just under our pre-set threshold: mean Dice rises from 0.8505 to 0.8587 internally and from 0.7878 to 0.7952 externally
+(trimmed paired gains of $+0.40$ and $+0.44$ Dice points, both $p<0.001$), with lower boundary error. Fine-tuning with 48 labelled external-centre cases, evaluated by three-fold cross-validation, is the only single change that meets the threshold
+($+0.88$ points externally, $p<0.001$, mean external Dice 0.7964), without loss of internal performance, although recall falls slightly. A learning curve shows that performance is still rising with the amount of training data: halving the training set from 250 to 125 cases costs about 1.1 points on both cohorts.
+The gains are modest and the gap between training and unseen centres remains. Negative results and limitations are reported in full.
+
+\vspace{10pt}
+\textbf{Keywords:} pancreas segmentation, magnetic resonance imaging, domain shift, ensemble learning, few-shot adaptation, learning curve.
+\clearpage
+
 
 
 %% ------------------------------------------------------------------ 1
@@ -86,7 +97,7 @@ PanSegNet, trained on two centres and tested on three further centres. They also
 %% ------------------------------------------------------------------ 3
 \section{Data}
 We use the public PanSegData release~\cite{data} (OSF project \url{https://osf.io/kysnj/}, licence CC BY-NC 4.0, used here for non-commercial academic research with attribution). No private data and no data from our institution are used; the repository contains download instructions and a few sample cases, not the full data.
-Only T1-weighted MRI is used (CT and T2 are not used).
+Only T1-weighted MRI is used (CT and T2 are not used). Two adaptation experiments use external data and are always labelled as such: self-training uses the external images without labels, and few-shot adaptation trains on some external labels inside a cross-validation, so that no case is scored by a model that trained on it.
 \begin{table}[H]
 \centering\small
 \begin{tabular}{@{}lllr@{}}
@@ -98,11 +109,11 @@ Internal validation & 1--2 (NYU, MCF) & fold 0 validation, same cases for every 
 External test & 3--5 (NWU 30, AHN 17, MCA 25) & final reporting only & 72 \\
 \bottomrule
 \end{tabular}
-\caption{T1 data used. The external centres are never used to select a model or setting (exceptions are labelled transductive).}
+\caption{T1 data used. The external centres are never used to select a model or setting (the two adaptation experiments are labelled as such).}
 \end{table}
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.62\linewidth]{fig_split_pie.pdf}
-\caption{Split of the 385 labelled T1 cases: 250 training and 63 validation cases (centres 1--2) and 72 external test cases (centres 3--5). The external centres are used for final reporting only.}
+\centering\includegraphics[width=0.54\linewidth]{panel1.png}
+\caption{Dataset and experimental split: 385 labelled T1 cases from five centres. The 72 external cases are used for final reporting only, except in the two labelled adaptation experiments. The image thumbnail is illustrative.}
 \end{figure}
 
 %% ------------------------------------------------------------------ 4
@@ -112,15 +123,15 @@ A U-Net has an encoder that shrinks the volume step by step (what is present), a
 nnU-Net~\cite{nnunet} is not a new network but an automatic recipe: it resamples all scans to a common voxel size (here $4.4\times1.09\times1.09$ mm), chooses patch size and depth from the data and GPU memory (here $32\times224\times224$ voxels, five downsampling stages, batch size 2),
 normalises intensities per scan, trains with Dice plus cross-entropy loss with deep supervision, and predicts with sliding windows and mirror averaging.
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.88\linewidth]{paper_fig2_architecture.jpeg}
-\caption{Architecture of PanSegNet (nnU-Net 3D U-Net with a linear self-attention block, yellow, at the bottleneck). Figure taken from the original paper\cite{pansegnet} (Fig.~2, CC BY 4.0). Plain nnU-Net is the same network without the yellow block; in our runs the input patch is $32\times224\times224$ voxels with five downsampling stages.}
+\centering\includegraphics[width=0.92\linewidth]{panel2.png}
+\caption{PanSegNet architecture (schematic, after Zhang et al.~\cite{pansegnet}): an nnU-Net 3D U-Net with a linear self-attention block at the bottleneck. Plain nnU-Net is the same network without this block. Input and mask images are illustrative.}
 \end{figure}
-\textbf{How the attention block helps.} At the deepest level the volume is reduced to about $4\times7\times7$ positions. The block flattens them to about 200 tokens, adds position information and lets every token attend to every other token\cite{transformer} (Fig.~\ref{fig:attn}a).
-Each region can therefore use evidence from the whole volume, for example the layout of liver, spleen and vessels when placing the pancreas, whereas a convolution only sees a small neighbourhood. The ``linear'' variant reorders the computation (Fig.~\ref{fig:attn}b)
+\textbf{How the attention block helps.} At the deepest level the volume is reduced to about $4\times7\times7$ positions. The block flattens them to about 200 tokens, adds position information and lets every token attend to every other token\cite{transformer} (Fig.~\ref{fig:attn}, top).
+Each region can therefore use evidence from the whole volume, for example the layout of liver, spleen and vessels when placing the pancreas, whereas a convolution only sees a small neighbourhood. The ``linear'' variant reorders the computation (Fig.~\ref{fig:attn}, bottom)
 so that cost grows linearly in the number of tokens instead of quadratically~\cite{linattn}. With only about 200 tokens the saving is small, so the practical question is whether global context at this single location helps. The block adds about 13 M parameters (44 M against 31 M).
 \begin{figure}[!tb]
-\centering\includegraphics[width=\linewidth]{fig_attention.png}
-\caption{(a) The attention block. (b) Standard versus linear attention.}\label{fig:attn}
+\centering\includegraphics[width=0.66\linewidth]{panel3.png}
+\caption{Linear attention at the bottleneck. Top: the attention block. Bottom: standard versus linear attention (schematic; the linear form first computes a small $d\times d$ matrix from keys and values, so no $N\times N$ map is built).}\label{fig:attn}
 \end{figure}
 
 \subsection{Our approach: modifications and evaluation}
@@ -136,21 +147,24 @@ The pancreas labels are always the expert labels. The automatic tool initially f
 \item \emph{Test-time intensity correction.} Bias-field correction (N4) and histogram matching applied to the inputs before prediction, without retraining.
 \item \emph{Ensembling.} Equal-weight average of the pancreas probability of independently trained models, thresholded at 0.5 (Fig.~\ref{fig:ens}a); ensembles reduce the variance of individual models\cite{ens}.
 \item \emph{Self-training.} A model is trained on the 250 real cases plus the 72 external images with ensemble pseudo-labels (Fig.~\ref{fig:ens}b); the external expert labels are never used in training (pseudo-labelling\cite{lee}). This is transductive: the model sees the test images, so its external results are adaptation results.
+\item \emph{Few-shot adaptation.} The external cases are split into three folds, stratified by centre. For each fold the trained baseline is fine-tuned (100 epochs, learning rate 0.001) on the 250 training cases plus the 48 labelled external cases outside the fold, and scored on the 24 held-out cases. Internal performance is checked with all three fold models.
 \end{enumerate}
 \begin{figure}[!tb]
-\centering\includegraphics[width=\linewidth]{fig_anatomy_prior.png}
-\caption{Anatomy-prior supervision with reliability-aware loss.}\label{fig:prior}
+\centering\includegraphics[width=0.66\linewidth]{panel4.png}
+\caption{Anatomy-prior supervision with a reliability-aware loss. The organ image is illustrative.}\label{fig:prior}
 \end{figure}
 \begin{figure}[!tb]
-\centering\includegraphics[width=\linewidth]{fig_generative.pdf}
-\caption{Generative components tested: synthetic images generated from label maps, and appearance randomisation of real images.}\label{fig:gen}
+\centering\includegraphics[width=0.68\linewidth]{panel5.png}
+\caption{Generative training components (illustrative images). ``N4-like'' denotes a smooth random bias field added as augmentation, not N4 correction. Synthetic-only models reached 0.26--0.34 Dice on real scans; appearance randomisation gave no detectable gain.}\label{fig:gen}
 \end{figure}
 \begin{figure}[!tb]
-\centering\includegraphics[width=\linewidth]{fig_ensemble_selftrain.png}
-\caption{(a) Ensembling. (b) Self-training with ensemble pseudo-labels.}\label{fig:ens}
+\centering\includegraphics[width=0.90\linewidth]{panel6.png}
+\caption{(a) Six-model ensembling. (b) Transductive self-training with ensemble pseudo-labels. Images and probability map are illustrative.}\label{fig:ens}
 \end{figure}
 
-\textbf{Implementation.} We use the authors' PanSegNet code (nnU-Net v1.7.0 fork, Apache 2.0) unmodified, and add our own trainers (seeded baseline, appearance randomisation, anatomy priors), the partial-label loss, the pseudo-label pipeline, the evaluation and the statistics. Upstream files are kept separate in \texttt{third\_party/}.
+\textbf{Learning curve.} To ask whether more data would help, the baseline is also trained on nested random subsets of 25\% (62 cases) and 50\% (125 cases) of the training set, with the same schedule and the same evaluation cases.
+
+\textbf{Implementation.} We use the authors' PanSegNet code (nnU-Net v1.7.0 fork, Apache 2.0) unmodified, and add our own trainers (seeded baseline, appearance randomisation, anatomy priors, fine-tuning), the partial-label loss, the pseudo-label pipeline, the evaluation and the statistics. Upstream files are kept separate in \texttt{third\_party/}.
 
 %% ------------------------------------------------------------------ 5
 \section{Results}
@@ -186,16 +200,17 @@ Test-time N4 correction & Unchanged (external 0.7867 against 0.7878). With histo
 Baseline repeat (seed) & 0.8519: differs by 0.0014 from the baseline, the noise floor. \\
 \textbf{Ensemble (six models)} & \textbf{Internal 0.8587, external 0.7952; small consistent gain on both cohorts, just under the pre-set bar (below).} \\
 Self-training (transductive) & Internal 0.8576; external 0.7952, the same as the ensemble in a single network. \\
+\textbf{Few-shot adaptation} & \textbf{External 0.7964, trimmed gain $+0.0088$; internal unchanged; meets the pre-set rule (below).} \\
 \bottomrule
 \end{tabular}
 \caption{Outcome of each modification (details in the repository reports).}
 \end{table}
 \begin{figure}[!tb]
-\centering\includegraphics[width=\linewidth]{fig_results.png}
-\caption{Mean Dice per model (vertical axes truncated; read the printed values). Orange: self-trained (transductive).}
+\centering\includegraphics[width=0.66\linewidth]{panel7.png}
+\caption{Mean Dice gain over the reproduced baseline, in points. These are differences of means and include run-to-run noise (the seed repeat alone gives 0.14 internally and 0.28 externally). In the paired trimmed-mean analysis, only the ensemble (both cohorts), self-training (external) and few-shot adaptation (external) differed from the baseline. *Transductive. $^\dagger$Uses external labels in cross-validation.}
 \end{figure}
 \begin{table}[H]
-\centering\small
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Cohort (baseline $\to$ ensemble) & Dice & HD95 (mm) & ASSD (mm) & Precision & Recall \\
@@ -216,22 +231,60 @@ A four-model ensemble fixed before any ensemble result was seen gives $+0.0036$ 
 \textbf{Ensemble size and the attention block.} Each further model beyond three or four adds under 0.0003 Dice. The two plain nnU-Net models, which have no attention block, ensemble to $+0.0015$ (internal) and $+0.0028$ (external), similar to an average pair of any models ($+0.0026$, $+0.0027$).
 A self-trained single network reaches the ensemble's external Dice (0.7952) with one forward pass instead of six, but it did not exceed it.
 
+\subsection{Few-shot adaptation}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+External metric (72 cases) & Baseline & Few-shot & Trimmed paired change [95\% interval] & $p$ \\
+\midrule
+Dice & 0.7878 & 0.7964 & $+0.0088$ [$+0.0061,+0.0114$] & $<0.001$ \\
+HD95 (mm) & 10.07 & 9.37 & $-0.20$ [$-0.38,-0.003$] & 0.025 \\
+ASSD (mm) & 2.36 & 2.14 & $-0.094$ [$-0.20,-0.049$] & $<0.001$ \\
+Precision & 0.767 & 0.786 & $+0.019$ [$+0.012,+0.025$] & $<0.001$ \\
+Recall & 0.830 & 0.824 & $-0.006$ [$-0.011,-0.001$] & 0.026 \\
+\bottomrule
+\end{tabular}
+\caption{Few-shot adaptation against the baseline. Every external case is scored by a fold model that did not train on it.}
+\end{table}
+This is the only single change that meets the pre-set rule: the external gain exceeds 0.5 points, internal Dice is unchanged (0.8505 against 0.8504) and the surface distances do not worsen. The gain appears in all three folds and at all three centres (NWU 0.808 to 0.819, AHN 0.790 to 0.795, MCA 0.762 to 0.771); 11 cases improve by more than 2 points and 4 worsen.
+Recall falls slightly, so not every metric improves. Compared with the ensemble, the typical case is 0.42 points higher ($p=0.022$), but mean external Dice is almost the same (0.7964 against 0.7952) and the ensemble has the lower mean HD95 (7.26 against 9.37 mm). This is adaptation using external labels, not better generalisation to unseen centres.
+
+\subsection{Effect of training-set size}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Training cases & Internal Dice & External Dice & External HD95 (mm) & External recall \\
+\midrule
+62 (25\%) & 0.815 & 0.763 & 14.94 & 0.786 \\
+125 (50\%) & 0.838 & 0.775 & 12.55 & 0.809 \\
+250 (100\%, mean of two seeds) & 0.851 & 0.789 & 9.82 & 0.834 \\
+\bottomrule
+\end{tabular}
+\caption{Learning curve of the PanSegNet baseline (mean values).}
+\end{table}
+Relative to the average of the two runs on all 250 cases, training on 125 cases changes the trimmed Dice by $-1.08$ points internally (95\% interval $-1.56$ to $-0.68$) and $-1.10$ externally ($-1.73$ to $-0.56$); with 62 cases the changes are $-2.30$ and $-1.80$ points.
+Performance is therefore still rising at 250 cases, and the external scores show no clear plateau. The step from 125 to 250 cases is worth more than any single change we tested. Each subset was trained once with one random draw, and the curve does not show how much would be gained beyond 250 cases.
+
 \subsection{Qualitative results}
-\begin{figure}[!tb]
-\centering\includegraphics[width=\linewidth]{MCF_0034.png}\\[2pt]\includegraphics[width=\linewidth]{NWU_0004.png}\\[2pt]\includegraphics[width=\linewidth]{NYU_0095.png}
-\caption{T1 image, expert outline (cyan) and prediction (orange) on the slice with the largest annotated area. Top: internal gain (3D Dice 0.652 $\to$ 0.803). Middle: external gain (0.283 $\to$ 0.513). Bottom: the largest internal loss (0.687 $\to$ 0.672), shown deliberately. Titles give the 3D Dice and the slice Dice.}
+\begin{figure}[H]
+\centering\includegraphics[width=0.86\linewidth]{panel8.png}
+\caption{Qualitative results on the slice with the largest annotated area, with 3D Dice for the baseline and the six-model ensemble: the large internal gain, the large external gain, and the largest internal loss, shown deliberately.}
 \end{figure}
 
 %% ------------------------------------------------------------------ 6
 \section{Discussion}
-\textbf{What still limits the method and what we did about it.} The practical weakness after the paper is the gap to unseen centres (about 79 against 85). We tried to narrow it with extra supervision (anatomy priors), more training data (synthetic images), robustness to appearance (randomisation and intensity correction)
-and variance reduction (ensembling, self-training). Only variance reduction helped, and only slightly. Test-time intensity corrections did not help, so the gap is not a simple global intensity effect. Our solution is therefore a modest but reliable one: a small ensemble, or a single network trained on its pseudo-labels, gains about 0.4 Dice points and lowers boundary error on both cohorts.
+\textbf{What still limits the method and what we did about it.} The practical weakness after the paper is the gap to unseen centres (about 79 against 85). We tried to narrow it with extra supervision (anatomy priors), synthetic images, robustness to appearance (randomisation and intensity correction),
+variance reduction (ensembling, self-training) and labelled data from the new centres (few-shot adaptation). Variance reduction helped slightly and labelled target-centre data helped most; test-time intensity corrections did not help, so the gap is not a simple global intensity effect. None of these closes the gap.
+Our practical options are a small ensemble, or a single network trained on its pseudo-labels, which gain about 0.4 points and lower boundary error on both cohorts, or, when some labelled scans from a new hospital are available, fine-tuning, which gains about 0.9 points externally with a small loss of recall.
 
 \textbf{On the attention block.} In our reproduction, plain nnU-Net matched PanSegNet, alone and in ensembles. This is an observation under our setup, not proof that the block is useless: the original runs were not seeded, we ran one fold, and the paper's own plain nnU-Net baseline scored five points lower than ours. We could not tell whether the difference comes from baseline configuration, split, or a genuine small effect.
 
 \textbf{Relevance to generative AI.} Three components are generative: the label-conditioned image renderer, appearance randomisation of real images, and pseudo-label self-training. The renderer's images looked plausible by simple statistics but did not transfer to real scans (synthetic-only 0.26--0.34 Dice), a clear negative result. Realism checks were a poor predictor of usefulness for training.
 
-\textbf{Practical implication.} The model is close to what the labels allow internally; further internal gains would mostly chase label noise. Progress on generalisation probably needs more diverse centres or some labelled target data rather than more of the same.
+\textbf{Practical implication.} The learning curve shows that the model has not saturated: internal and external Dice are still rising at 250 training cases, so we cannot attribute the remaining error to label noise alone. Together with the few-shot result, this suggests that more annotated data, and in particular some from the target centres, is a more promising direction than the supervision, synthetic-data and augmentation changes we tested.
+A natural next step is to train with more annotated cases from more centres.
 
 %% ------------------------------------------------------------------ 7
 \section{Limitations and lessons learned}
@@ -239,16 +292,18 @@ and variance reduction (ensembling, self-training). Only variance reduction help
 \item One of five folds, one run per model (two for the baseline); differences below about 0.15 Dice points cannot be told from run-to-run noise. ``No detectable difference'' is not equivalence.
 \item The original PanSegNet and plain nnU-Net runs were not seeded; later runs have recorded seeds. The two architectures were therefore not compared under the same seed.
 \item The ensemble gain ($+0.0040$ internal, $+0.0044$ external, i.e. 0.40 and 0.44 points) is below our pre-set $+0.5$-point bar; part of it is ordinary averaging. The six-model set was assembled after the models existed; the pre-specified four-model ensemble gives $+0.0036$ (0.36 points).
-\item Self-training results are transductive. 63 internal and 72 external cases; intervals reflect case sampling only. The external gap is not closed by any approach tested.
+\item Self-training results are transductive and few-shot results use external labels; neither measures generalisation to a hospital never seen. 63 internal and 72 external cases; intervals reflect case sampling only. The external gap is not closed by any approach tested.
+\item Few-shot adaptation was run once per fold, and each learning-curve subset was one random draw trained once. $p$-values are not corrected for multiple comparisons.
 \item Lessons: fix decision rules before running, measure the noise floor, report negative results, and verify that automatic pseudo-labels are valid before using them (half of the scans initially failed because of image headers).
-\item Further work: five folds with several seeds and a pre-declared equivalence margin; learning-curve and few-shot adaptation experiments (in progress at submission); correspondence with the authors about their baseline configuration.
+\item Further work: five folds with several seeds and a pre-declared equivalence margin; more annotated data from more centres; adaptation with fewer labelled target cases; correspondence with the authors about their baseline configuration.
 \end{itemize}
 
 %% ------------------------------------------------------------------ 8
 \section{Conclusion}
-We reproduced PanSegNet on T1 MRI (Dice 0.8505 against 85.0) and showed a six-point drop on unseen centres. Under pre-specified rules, anatomy priors, synthetic images, appearance randomisation and test-time corrections gave no improvement beyond noise,
-while ensembling independently trained models and a single self-trained network (transductive: it saw the unlabelled test images) gave a small, consistent gain just under our pre-set threshold (about 0.4 Dice points internally and externally, with lower boundary error). In our reproduction the attention block showed no measurable advantage over plain nnU-Net; this is an observation from one fold, one run per model and unseeded originals, not proof that the block is useless.
-The result is modest, but the protocol, negative findings and released checkpoints let others build on it.
+We reproduced PanSegNet on T1 MRI (Dice 0.8505 against 85.0) and showed a six-point drop on unseen centres. Under pre-specified rules, anatomy priors, synthetic images, appearance randomisation and test-time corrections gave no improvement beyond noise.
+Ensembling and a single self-trained network (transductive: it saw the unlabelled test images) gave a small, consistent gain just under our pre-set threshold (about 0.4 points internally and externally, with lower boundary error). Few-shot adaptation with 48 labelled external cases met the threshold (about 0.9 points externally, internal performance unchanged, recall slightly lower),
+and the learning curve showed that performance is still rising with more training data. In our reproduction the attention block showed no measurable advantage over plain nnU-Net; this is an observation from one fold, one run per model and unseeded originals, not proof that the block is useless.
+The gains are modest, but the protocol, negative findings and released checkpoints let others build on them.
 
 \section*{Reproducibility}
 Code, reports, results, figures, the original paper and the released checkpoints (with SHA-256 hashes and a restore script) are in \gh. Data: PanSegData at \url{https://osf.io/kysnj/} (see the repository README for download instructions).
@@ -260,7 +315,7 @@ The upstream PanSegNet code is at \url{https://github.com/NUBagciLab/PaNSegNet} 
 \bibitem{unet} O. Ronneberger, P. Fischer, T. Brox. U-Net: convolutional networks for biomedical image segmentation. \emph{MICCAI}, 2015.
 \bibitem{linattn} Z. Shen, M. Zhang, H. Zhao, S. Yi, H. Li. Efficient attention: attention with linear complexities. \emph{WACV}, 2021.
 \bibitem{transformer} A. Vaswani et al. Attention is all you need. \emph{NeurIPS}, 2017.
-\bibitem{totalseg} J. Wasserthal et al. TotalSegmentator: robust segmentation of 104 anatomic structures in CT images. \emph{Radiology: Artificial Intelligence}, 2023. (MRI version: Akinci D'Antonoli et al., 2025.)
+\bibitem{totalseg} T. Akinci D'Antonoli et al. TotalSegmentator MRI: robust sequence-independent segmentation of multiple anatomic structures in MRI. \emph{Radiology}, 314(2):e241613, 2025.
 \bibitem{synthseg} B. Billot et al. SynthSeg: segmentation of brain MRI scans of any contrast and resolution without retraining. \emph{Medical Image Analysis}, 2023.
 \bibitem{lee} D.-H. Lee. Pseudo-label: a simple and efficient semi-supervised learning method for deep neural networks. \emph{ICML Workshop on Challenges in Representation Learning}, 2013.
 \bibitem{ens} B. Lakshminarayanan, A. Pritzel, C. Blundell. Simple and scalable predictive uncertainty estimation using deep ensembles. \emph{NeurIPS}, 2017.

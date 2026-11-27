@@ -25,7 +25,8 @@ of 85.0 on T1-weighted MRI. We reproduce this result on a centre-based split (Di
 internal validation does not reveal. We then test five modifications under rules fixed before each run: auxiliary supervision from neighbouring-organ pseudo-labels, synthetic training images, appearance randomisation, test-time intensity
 correction, and model combination, plus a self-training variant. A plain nnU-Net matches the attention-augmented PanSegNet in our single-fold reproduction. Of the modifications, only combining independently trained models yields a consistent gain: a six-model
 ensemble improves mean Dice from 0.8505 to 0.8587 internally and from 0.7878 to 0.7952 externally (10%-trimmed paired difference +0.40 and +0.44 points, both p &lt; 0.001), with lower boundary error and higher precision and recall.
-The gain saturates at three to four models, and a single self-trained network reaches the same external score as the ensemble. The remaining modifications do not exceed run-to-run noise (about 0.14 points, measured with a seed repeat).
+The gain saturates at three to four models, and a single self-trained network reaches the same external score as the ensemble. Fine-tuning with 48 labelled external-centre cases, in three-fold cross-validation, is the only single change that meets the pre-set threshold
+(external +0.88 points, p &lt; 0.001, mean 0.7964; internal unchanged; recall slightly lower), and a learning curve shows that performance is still rising with the amount of training data. The remaining modifications do not exceed run-to-run noise (about 0.14 points, measured with a seed repeat).
 All negative results are reported together with the protocol, statistics and limitations.
 
 **Task scope.** The target is the pancreas as an organ (binary pancreas versus background). The data contain no tumour labels.
@@ -71,7 +72,7 @@ We therefore ask: (i) does the published result reproduce, including on unseen c
 | Metrics | Dice, 95th-percentile Hausdorff distance (HD95), average symmetric surface distance (ASSD), precision, recall |
 | Statistics | 10%-trimmed mean of paired Dice differences, percentile bootstrap (interval), sign-flip test; Wilcoxon test for the median |
 | Decision rule | An idea is an improvement only if the external trimmed gain is at least +0.5 Dice points with an interval excluding 0, internal Dice is not lower by more than 0.5, and HD95 and ASSD are not worse |
-| External data | Used for final reporting only. Never used to select a model or setting. Exceptions are labelled transductive (self-training) or adaptation (few-shot) |
+| External data | Used for final reporting only and never to select a model or setting. Two experiments use it and are labelled: self-training (images only, transductive) and few-shot adaptation (some labels, cross-validated) |
 | Noise floor | A baseline repeat with a recorded seed: two identical baselines differ by 0.14 Dice points |
 
 Decision rules and abort conditions were written before each run, results folders are new for every run, and file hashes were recorded at launch.
@@ -101,6 +102,7 @@ longer training makes no difference. The internal-to-external gap is about six D
 | Test-time bias-field correction | Cheap fix if the gap is an intensity effect | No change; with histogram matching, clearly worse |
 | **Ensembling** | Reduce individual-model errors | **Small, consistent gain on both cohorts** |
 | Self-training (pseudo-labels on external images) | Adapt without target labels | Equals the ensemble in one network (transductive) |
+| **Few-shot adaptation** (48 labelled external cases per fold) | Adapt with a little target data | **External +0.88 points; internal unchanged; recall slightly lower** (adaptation) |
 
 ### 4.2 Main comparison
 
@@ -144,6 +146,30 @@ averaging: two seeds of the same model already give +0.14 (internal) and +0.18 (
 - **Test-time correction:** N4 correction left Dice unchanged (external 0.7867 against 0.7878); adding histogram matching reduced it (internal 0.8246, external 0.7627).
 - **Transformer block:** plain nnU-Net single models and a pair of them in an ensemble match the PanSegNet baseline within noise (single fold, one run each, unseeded originals; see limitations).
 
+### 4.5 Few-shot adaptation
+
+Three folds over the 72 external cases (stratified by centre); each fold fine-tunes the baseline for 100 epochs on 250 training plus 48 external cases and is scored on the 24 it never saw.
+
+| External metric | Baseline | Few-shot | Trimmed paired change [95% interval], p |
+|---|---|---|---|
+| Dice | 0.7878 | 0.7964 | +0.0088 [+0.0061, +0.0114], &lt; 0.001 |
+| HD95 (mm) | 10.07 | 9.37 | -0.20 [-0.38, -0.003], 0.025 |
+| ASSD (mm) | 2.36 | 2.14 | -0.094 [-0.20, -0.049], &lt; 0.001 |
+| Precision | 0.767 | 0.786 | +0.019 [+0.012, +0.025], &lt; 0.001 |
+| Recall | 0.830 | 0.824 | -0.006 [-0.011, -0.001], 0.026 |
+
+Internal Dice is unchanged (0.8505 against 0.8504). Mean external Dice is close to the ensemble's (0.7952), and the ensemble has the lower mean HD95 (7.26 mm). This is adaptation with external labels, not generalisation to unseen centres.
+
+### 4.6 Effect of training-set size
+
+| Training cases | Internal Dice | External Dice | External HD95 (mm) |
+|---|---|---|---|
+| 62 (25%) | 0.815 | 0.763 | 14.94 |
+| 125 (50%) | 0.838 | 0.775 | 12.55 |
+| 250 (100%, mean of two seeds) | 0.851 | 0.789 | 9.82 |
+
+Halving the training set from 250 to 125 cases costs about 1.1 trimmed Dice points on both cohorts. The model has not saturated at 250 cases. Each subset is one random draw trained once.
+
 ## 5. Qualitative results
 
 Each panel shows the T1 image, the expert outline (cyan) and the model output (orange) on the axial slice with the largest annotated area. Cases were chosen from the largest per-case Dice gains of the ensemble over the baseline on each set,
@@ -166,9 +192,8 @@ plus the largest loss on each set, so the selection is not one-sided. The Dice s
 
 ## 6. Discussion and limitations
 
-**Interpretation.** Internal accuracy is close to what the labels allow, and several well-motivated modifications do not exceed the measured noise. The practical weakness is the gap to unseen centres (about six points),
-which a six-model ensemble narrows only slightly. Test-time intensity corrections do not help, so the gap is not a simple global intensity effect. Ensembling is a reliable, inexpensive source of a small gain that saturates at three to four members.
-A single self-trained network can carry the same gain, at the price of seeing the test images (without labels).
+**Interpretation.** Supervision, synthetic data and augmentation changes did not exceed the measured noise. Ensembling gives a small, reliable gain that saturates at three to four members, and a single self-trained network can carry it (transductively).
+Labelled data from the target centres helped most, and the learning curve shows the model has not saturated at 250 training cases, so more annotated data is a more promising direction than the changes tested. The gap to unseen centres (about six points) is not closed by any approach.
 
 **On the attention block.** In this reproduction, plain nnU-Net matched PanSegNet. This is an observation under our setup, not proof that the block is useless: the originals were trained without a fixed seed, we ran a single fold, and the paper's
 own plain nnU-Net baseline scored about five points lower than ours, which suggests a different baseline configuration that we could not resolve.
@@ -177,7 +202,7 @@ own plain nnU-Net baseline scored about five points lower than ours, which sugge
 - One of five folds; one run per model (two for the baseline). Single-model differences below about 0.15 Dice points cannot be distinguished from run-to-run noise.
 - "No detectable difference" is not equivalence; no equivalence test was run.
 - The ensemble gain (+0.40 internal, +0.44 external, trimmed) is below the pre-specified +0.5-point bar.
-- Self-training results are transductive (external images, not labels, were seen in training).
+- Self-training results are transductive (external images, not labels, were seen in training); few-shot results use external labels in cross-validation. Few-shot was run once per fold and each learning-curve subset once.
 - 63 internal cases from two centres and 72 external cases from three centres; intervals reflect case sampling only.
 - The external gap is not closed by any approach tested.
 
@@ -235,6 +260,11 @@ DOMRAND_SEED=12345 nnUNet_train 3d_fullres nnTransUNetTrainerV2_DomRand 210 0
 # 4. evaluation: per-case metrics, ensembles and statistics
 python scripts/ens_eval.py <softmax_dir> <output_prefix>
 python scripts/make_figures.py
+
+# 5. few-shot adaptation and learning curve (task construction, training chain, scoring)
+python scripts/experiments/make_tasks_216_218.py
+bash scripts/experiments/ft_chain.sh
+python scripts/experiments/eval_fewshot.py && python scripts/experiments/eval_learning_curve.py
 ```
 
 Anatomy-prior and synthetic-data experiments are documented in [`docs/experiments/`](docs/experiments/). Unit tests: `pytest tests/` (CPU only).
@@ -313,7 +343,7 @@ This repository:
 ## 12. Roadmap and status
 
 - Completed: reproduction, anatomy priors, synthetic data, appearance randomisation, test-time corrections, ensembling, self-training, ensemble-size analysis, qualitative analysis.
-- In progress: learning curve (training on 25% and 50% of the data) and few-shot adaptation with a small number of labelled external cases (three-fold cross-validation over the external set).
+- Completed: learning curve (25% and 50% of the training data) and few-shot adaptation (three-fold cross-validation over the external set). Their checkpoints are not part of the release.
 - Planned: five-fold training with several seeds for PanSegNet and plain nnU-Net, with a pre-declared equivalence margin, to test the architecture question properly; correspondence with the original authors about the baseline configuration.
 
 ---
