@@ -86,10 +86,10 @@ PanSegNet, trained on two centres and tested on three further centres. They also
 
 \textbf{Limitations we identified.}
 \begin{itemize}
-\item \emph{Generalisation.} The headline score is internal. On unseen centres the same model scores about six Dice points lower in our measurements (Section~\ref{sec:repro}).
+\item \emph{Generalisation.} The paper itself reports that T1 performance drops on unseen centres: Dice 81.6, 79.8 and 76.2 at centres 3--5 against 85.0 in internal cross-validation (its Table~4). The gap is reported but not closed.
 \item \emph{Thin evidence for the attention block.} The paper's ablation is one sentence and one row of Table~7 (plain nnU-Net 80.09, PanSegNet 86.02 on T1): a single run per model, without variance, seeds or significance tests. Our plain nnU-Net scores about 85.4, five points above theirs, which points to a different baseline configuration.
 \item \emph{Internal consistency.} The T1 Dice differs between the abstract (85.0) and Table~7 (86.02), which indicates different evaluation sets.
-\item \emph{Label noise ceiling.} Expert agreement is only moderate ($\kappa\approx0.62$--$0.64$ in the paper), which bounds achievable overlap.
+\item \emph{Annotation variability.} The paper reports moderate agreement between experts (T1 inter-observer Dice 80.1, $\kappa=0.62$), so differences between models of a point or less should be interpreted with care.
 \item \emph{No noise estimate.} Run-to-run variability is not quantified, so small gains cannot be interpreted.
 \end{itemize}
 \textbf{What remained unsolved.} Cross-centre generalisation, and a quantified answer to how much of any gain is real. These are the targets of this project.
@@ -123,7 +123,7 @@ A U-Net has an encoder that shrinks the volume step by step (what is present), a
 nnU-Net~\cite{nnunet} is not a new network but an automatic recipe: it resamples all scans to a common voxel size (here $4.4\times1.09\times1.09$ mm), chooses patch size and depth from the data and GPU memory (here $32\times224\times224$ voxels, five downsampling stages, batch size 2),
 normalises intensities per scan, trains with Dice plus cross-entropy loss with deep supervision, and predicts with sliding windows and mirror averaging.
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.92\linewidth]{panel2.png}
+\centering\includegraphics[width=0.84\linewidth]{panel2.png}
 \caption{PanSegNet architecture (schematic, after Zhang et al.~\cite{pansegnet}): an nnU-Net 3D U-Net with a linear self-attention block at the bottleneck. Plain nnU-Net is the same network without this block. Input and mask images are illustrative.}
 \end{figure}
 \textbf{How the attention block helps.} At the deepest level the volume is reduced to about $4\times7\times7$ positions. The block flattens them to about 200 tokens, adds position information and lets every token attend to every other token\cite{transformer} (Fig.~\ref{fig:attn}, top).
@@ -158,7 +158,7 @@ The pancreas labels are always the expert labels. The automatic tool initially f
 \caption{Generative training components (illustrative images). ``N4-like'' denotes a smooth random bias field added as augmentation, not N4 correction. Synthetic-only models reached 0.26--0.34 Dice on real scans; appearance randomisation gave no detectable gain.}\label{fig:gen}
 \end{figure}
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.90\linewidth]{panel6.png}
+\centering\includegraphics[width=0.86\linewidth]{panel6.png}
 \caption{(a) Six-model ensembling. (b) Transductive self-training with ensemble pseudo-labels. Images and probability map are illustrative.}\label{fig:ens}
 \end{figure}
 
@@ -183,8 +183,8 @@ Authors' released weights & -- & -- & -- & 0.7904 \\
 \end{tabular}
 \caption{Reproduction on fold 0 (63 cases) and on the three external centres (72 cases, pooled).}
 \end{table}
-Our PanSegNet scores 0.8505, which matches the 85.0 in the paper's abstract (the paper's Table~7 lists 86.02 for the same model, apparently on a different evaluation set), and agrees with the authors' own weights on centres neither saw. PanSegNet and plain nnU-Net are not distinguishable (paired Wilcoxon $p=0.71$--$0.93$) and longer training does not help.
-The drop from internal to external centres is about six points, and about nine at the lowest-scoring centre (MCA).
+Our PanSegNet scores 0.8505, which is numerically consistent with the paper's five-fold cross-validation value of 85.0 (we ran one fold; the paper's Table~7 lists 86.02 for the same model, apparently on a different evaluation set). The authors' released weights give a similar external result (0.790); their training data are not documented to us, so this is context only. We detected no significant difference between PanSegNet and plain nnU-Net (paired Wilcoxon $p=0.71$--$0.93$) and longer nnU-Net training made no detectable difference.
+The drop from internal to external centres is about six points, and about nine at the lowest-scoring centre (MCA). Our per-centre external Dice (0.808 at NWU, 0.790 at AHN, 0.762 at MCA) is close to the values the paper reports for the same centres (0.816, 0.798, 0.762).
 
 \subsection{Modifications}
 \begin{table}[H]
@@ -269,7 +269,7 @@ Performance is therefore still rising at 250 cases, and the external scores show
 
 \subsection{Qualitative results}
 \begin{figure}[H]
-\centering\includegraphics[width=0.86\linewidth]{panel8.png}
+\centering\includegraphics[width=0.82\linewidth]{panel8.png}
 \caption{Qualitative results on the slice with the largest annotated area, with 3D Dice for the baseline and the six-model ensemble: the large internal gain, the large external gain, and the largest internal loss, shown deliberately.}
 \end{figure}
 
@@ -300,7 +300,7 @@ A natural next step is to train with more annotated cases from more centres.
 
 %% ------------------------------------------------------------------ 8
 \section{Conclusion}
-We reproduced PanSegNet on T1 MRI (Dice 0.8505 against 85.0) and showed a six-point drop on unseen centres. Under pre-specified rules, anatomy priors, synthetic images, appearance randomisation and test-time corrections gave no improvement beyond noise.
+In a single-fold reproduction of PanSegNet on T1 MRI, our results were numerically consistent with the paper's internal value (Dice 0.8505 against 85.0) and with its reported drop on unseen centres. Under pre-specified rules, anatomy priors, synthetic images, appearance randomisation and test-time corrections gave no improvement beyond noise.
 Ensembling and a single self-trained network (transductive: it saw the unlabelled test images) gave a small, consistent gain just under our pre-set threshold (about 0.4 points internally and externally, with lower boundary error). Few-shot adaptation with 48 labelled external cases met the threshold (about 0.9 points externally, internal performance unchanged, recall slightly lower),
 and the learning curve showed that performance is still rising with more training data. In our reproduction the attention block showed no measurable advantage over plain nnU-Net; this is an observation from one fold, one run per model and unseeded originals, not proof that the block is useless.
 The gains are modest, but the protocol, negative findings and released checkpoints let others build on them.
@@ -309,7 +309,7 @@ The gains are modest, but the protocol, negative findings and released checkpoin
 Code, reports, results, figures, the original paper and the released checkpoints (with SHA-256 hashes and a restore script) are in \gh. Data: PanSegData at \url{https://osf.io/kysnj/} (see the repository README for download instructions).
 The upstream PanSegNet code is at \url{https://github.com/NUBagciLab/PaNSegNet} and is kept unmodified in \texttt{third\_party/}.
 
-\begin{thebibliography}{9}\footnotesize
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
 \bibitem{pansegnet} Z. Zhang, E. Keles, G. Durak, et al., and U. Bagci. Large-scale multi-center CT and MRI segmentation of pancreas with deep learning. \emph{Medical Image Analysis}, 99:103382, 2025. doi:10.1016/j.media.2024.103382. arXiv:2405.12367.
 \bibitem{nnunet} F. Isensee, P. F. Jaeger, S. A. A. Kohl, J. Petersen, K. H. Maier-Hein. nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation. \emph{Nature Methods}, 18:203--211, 2021.
 \bibitem{unet} O. Ronneberger, P. Fischer, T. Brox. U-Net: convolutional networks for biomedical image segmentation. \emph{MICCAI}, 2015.

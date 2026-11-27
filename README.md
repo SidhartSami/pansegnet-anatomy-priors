@@ -21,8 +21,7 @@
 ## Abstract
 
 Automatic pancreas segmentation on MRI is clinically useful and technically difficult: the organ is small, irregular and low in contrast, and expert annotations disagree. PanSegNet (Zhang et al., 2025) reports a Dice score
-of 85.0 on T1-weighted MRI. We reproduce this result on a centre-based split (Dice 0.8505 on 63 held-out cases) and show that the same model reaches only 0.788 on 72 cases from three unseen centres, a gap of about six points that
-internal validation does not reveal. We then test five modifications under rules fixed before each run: auxiliary supervision from neighbouring-organ pseudo-labels, synthetic training images, appearance randomisation, test-time intensity
+of 85.0 on T1-weighted MRI. We reproduce this result on a centre-based split (Dice 0.8505 on 63 held-out cases) and show that the same model reaches only 0.788 on 72 cases from three unseen centres, a gap of about six points that the original paper also reports (its Table 4) and that remains open. We then test five modifications under rules fixed before each run: auxiliary supervision from neighbouring-organ pseudo-labels, synthetic training images, appearance randomisation, test-time intensity
 correction, and model combination, plus a self-training variant. A plain nnU-Net matches the attention-augmented PanSegNet in our single-fold reproduction. Of the modifications, only combining independently trained models yields a consistent gain: a six-model
 ensemble improves mean Dice from 0.8505 to 0.8587 internally and from 0.7878 to 0.7952 externally (10%-trimmed paired difference +0.40 and +0.44 points, both p &lt; 0.001), with lower boundary error and higher precision and recall.
 The gain saturates at three to four models, and a single self-trained network reaches the same external score as the ensemble. Fine-tuning with 48 labelled external-centre cases, in three-fold cross-validation, is the only single change that meets the pre-set threshold
@@ -87,7 +86,7 @@ Calibration of the statistical procedure is documented in [`docs/experiments/sta
 | nnU-Net | 1000 | 0.8543 | 5.88 | 1.275 | 0.7919 |
 | Authors' released weights (context) | n/a | n/a | n/a | n/a | 0.7904 |
 
-The reproduction agrees with the published value (85.0) and with the authors' own weights on centres neither model saw. PanSegNet and plain nnU-Net are not distinguishable (paired Wilcoxon p between 0.71 and 0.93), and
+The internal result is numerically consistent with the published five-fold value (85.0), and the per-centre external Dice (0.808, 0.790, 0.762) is close to the paper's own external results (0.816, 0.798, 0.762). The authors' released weights score 0.790 on the same cases; their training data are not documented to us. PanSegNet and plain nnU-Net are not distinguishable (paired Wilcoxon p between 0.71 and 0.93), and
 longer training makes no difference. The internal-to-external gap is about six Dice points and about nine at the lowest-scoring centre (MCA).
 
 ## 4. Results
