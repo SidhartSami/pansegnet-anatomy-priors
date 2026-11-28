@@ -11,11 +11,12 @@
 \usepackage{enumitem}
 \usepackage{array}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
-\graphicspath{{figures/}{../docs/figures/}}
+\graphicspath{{figures/}}
 \captionsetup{font=small,labelfont=bf,skip=4pt}
 \setlist{itemsep=1pt,topsep=3pt}
 \setlength{\parskip}{3pt}
 \setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1em}
 \newcommand{\gh}{\url{https://github.com/SidhartSami/pansegnet-anatomy-priors}}
 
 \begin{document}
@@ -105,15 +106,15 @@ Only T1-weighted MRI is used (CT and T2 are not used). Two adaptation experiment
 Set & Centres & Use & Cases \\
 \midrule
 Training pool & 1--2 (NYU, MCF) & fold 0 training & 250 \\
-Internal validation & 1--2 (NYU, MCF) & fold 0 validation, same cases for every model & 63 \\
+Internal validation & 1--2 (NYU, MCF) & fold 0 validation, shared across models & 63 \\
 External test & 3--5 (NWU 30, AHN 17, MCA 25) & final reporting only & 72 \\
 \bottomrule
 \end{tabular}
 \caption{T1 data used. The external centres are never used to select a model or setting (the two adaptation experiments are labelled as such).}
 \end{table}
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.54\linewidth]{panel1.png}
-\caption{Dataset and experimental split: 385 labelled T1 cases from five centres. The 72 external cases are used for final reporting only, except in the two labelled adaptation experiments. The image thumbnail is illustrative.}
+\centering\includegraphics[width=0.98\linewidth]{01-study-overview.pdf}
+\caption{Study design and experimental split: 385 labelled T1 cases from five centres. Self-training uses unlabelled external images; supervised adaptation uses labelled external cases. The anatomy vignette is an illustration.}
 \end{figure}
 
 %% ------------------------------------------------------------------ 4
@@ -123,15 +124,15 @@ A U-Net has an encoder that shrinks the volume step by step (what is present), a
 nnU-Net~\cite{nnunet} is not a new network but an automatic recipe: it resamples all scans to a common voxel size (here $4.4\times1.09\times1.09$ mm), chooses patch size and depth from the data and GPU memory (here $32\times224\times224$ voxels, five downsampling stages, batch size 2),
 normalises intensities per scan, trains with Dice plus cross-entropy loss with deep supervision, and predicts with sliding windows and mirror averaging.
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.84\linewidth]{panel2.png}
-\caption{PanSegNet architecture (schematic, after Zhang et al.~\cite{pansegnet}): an nnU-Net 3D U-Net with a linear self-attention block at the bottleneck. Plain nnU-Net is the same network without this block. Input and mask images are illustrative.}
+\centering\includegraphics[width=0.98\linewidth]{02-model-architecture.pdf}
+\caption{PanSegNet architecture (schematic, after Zhang et al.~\cite{pansegnet}): an nnU-Net 3D U-Net with a linear self-attention block at the bottleneck. Plain nnU-Net is the same network without this block. The diagram summarises the network stages. The volume and mask are illustrations.}
 \end{figure}
 \textbf{How the attention block helps.} At the deepest level the volume is reduced to about $4\times7\times7$ positions. The block flattens them to about 200 tokens, adds position information and lets every token attend to every other token\cite{transformer} (Fig.~\ref{fig:attn}, top).
 Each region can therefore use evidence from the whole volume, for example the layout of liver, spleen and vessels when placing the pancreas, whereas a convolution only sees a small neighbourhood. The ``linear'' variant reorders the computation (Fig.~\ref{fig:attn}, bottom)
 so that cost grows linearly in the number of tokens instead of quadratically~\cite{linattn}. With only about 200 tokens the saving is small, so the practical question is whether global context at this single location helps. The block adds about 13 M parameters (44 M against 31 M).
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.66\linewidth]{panel3.png}
-\caption{Linear attention at the bottleneck. Top: the attention block. Bottom: standard versus linear attention (schematic; the linear form first computes a small $d\times d$ matrix from keys and values, so no $N\times N$ map is built).}\label{fig:attn}
+\centering\includegraphics[width=0.98\linewidth]{03-linear-attention.pdf}
+\caption{Linear attention at the bottleneck. (A) Standard token-to-token attention and (B) the linear contraction used in PanSegNet. The linear form first computes a $d\times d$ matrix from keys and values, avoiding an $N\times N$ map.}\label{fig:attn}
 \end{figure}
 
 \subsection{Our approach: modifications and evaluation}
@@ -145,21 +146,21 @@ A baseline repeat with a recorded seed measures the noise floor. Tables use the 
 The pancreas labels are always the expert labels. The automatic tool initially failed on half the scans because of orientation headers, which we diagnosed and repaired.
 \item \emph{Synthetic data and appearance randomisation} (generative components, Fig.~\ref{fig:gen}). A label-conditioned T1 renderer produces synthetic images from label maps; separately, real images are randomised in brightness curve, bias field, blur and mixing, in the spirit of contrast randomisation\cite{synthseg}.
 \item \emph{Test-time intensity correction.} Bias-field correction (N4) and histogram matching applied to the inputs before prediction, without retraining.
-\item \emph{Ensembling.} Equal-weight average of the pancreas probability of independently trained models, thresholded at 0.5 (Fig.~\ref{fig:ens}a); ensembles reduce the variance of individual models\cite{ens}.
-\item \emph{Self-training.} A model is trained on the 250 real cases plus the 72 external images with ensemble pseudo-labels (Fig.~\ref{fig:ens}b); the external expert labels are never used in training (pseudo-labelling\cite{lee}). This is transductive: the model sees the test images, so its external results are adaptation results.
+\item \emph{Ensembling.} Equal-weight average of the pancreas probability of independently trained models, thresholded at 0.5 (Fig.~\ref{fig:ens}A); ensembles reduce the variance of individual models\cite{ens}.
+\item \emph{Self-training.} A model is trained on the 250 real cases plus the 72 external images with ensemble pseudo-labels (Fig.~\ref{fig:ens}B); the external expert labels are never used in training (pseudo-labelling\cite{lee}). This is transductive: the model sees the test images, so its external results are adaptation results.
 \item \emph{Few-shot adaptation.} The external cases are split into three folds, stratified by centre. For each fold the trained baseline is fine-tuned (100 epochs, learning rate 0.001) on the 250 training cases plus the 48 labelled external cases outside the fold, and scored on the 24 held-out cases. Internal performance is checked with all three fold models.
 \end{enumerate}
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.66\linewidth]{panel4.png}
-\caption{Anatomy-prior supervision with a reliability-aware loss. The organ image is illustrative.}\label{fig:prior}
+\centering\includegraphics[width=0.98\linewidth]{04-anatomy-priors.pdf}
+\caption{Anatomy-prior supervision with a reliability-aware loss.}\label{fig:prior}
 \end{figure}
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.68\linewidth]{panel5.png}
-\caption{Generative training components (illustrative images). ``N4-like'' denotes a smooth random bias field added as augmentation, not N4 correction. Synthetic-only models reached 0.26--0.34 Dice on real scans; appearance randomisation gave no detectable gain.}\label{fig:gen}
+\centering\includegraphics[width=0.98\linewidth]{05-generative-training.pdf}
+\caption{Generative training and appearance randomisation. The latter includes a smooth random bias field during training. Synthetic-only models reached 0.26--0.34 Dice on real scans; appearance randomisation gave no detectable gain.}\label{fig:gen}
 \end{figure}
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.86\linewidth]{panel6.png}
-\caption{(a) Six-model ensembling. (b) Transductive self-training with ensemble pseudo-labels. Images and probability map are illustrative.}\label{fig:ens}
+\centering\includegraphics[width=0.98\linewidth]{06-ensemble-self-training.pdf}
+\caption{(A) Six-model ensembling. (B) Transductive self-training with ensemble pseudo-labels.}\label{fig:ens}
 \end{figure}
 
 \textbf{Learning curve.} To ask whether more data would help, the baseline is also trained on nested random subsets of 25\% (62 cases) and 50\% (125 cases) of the training set, with the same schedule and the same evaluation cases.
@@ -206,7 +207,7 @@ Self-training (transductive) & Internal 0.8576; external 0.7952, the same as the
 \caption{Outcome of each modification (details in the repository reports).}
 \end{table}
 \begin{figure}[!tb]
-\centering\includegraphics[width=0.66\linewidth]{panel7.png}
+\centering\includegraphics[width=0.88\linewidth]{07-method-comparison.pdf}
 \caption{Mean Dice gain over the reproduced baseline, in points. These are differences of means and include run-to-run noise (the seed repeat alone gives 0.14 internally and 0.28 externally). In the paired trimmed-mean analysis, only the ensemble (both cohorts), self-training (external) and few-shot adaptation (external) differed from the baseline. *Transductive. $^\dagger$Uses external labels in cross-validation.}
 \end{figure}
 \begin{table}[H]
@@ -225,8 +226,8 @@ The ensemble improves Dice, boundary error, precision and recall on both cohorts
 A four-model ensemble fixed before any ensemble result was seen gives $+0.0036$ (0.36 points) on both cohorts.
 \begin{figure}[!tb]
 \centering
-\includegraphics[width=0.49\linewidth]{fig_ensemble_curve.png}\hfill\includegraphics[width=0.49\linewidth]{fig_centres.png}
-\caption{Left: the ensemble gain saturates at three to four models. Right: external mean Dice per centre.}
+\includegraphics[width=0.98\linewidth]{08-ensemble-and-centres.pdf}
+\caption{(A) The ensemble gain levels off after three to four models. (B) External mean Dice by centre. *Transductive.}
 \end{figure}
 \textbf{Ensemble size and the attention block.} Each further model beyond three or four adds under 0.0003 Dice. The two plain nnU-Net models, which have no attention block, ensemble to $+0.0015$ (internal) and $+0.0028$ (external), similar to an average pair of any models ($+0.0026$, $+0.0027$).
 A self-trained single network reaches the ensemble's external Dice (0.7952) with one forward pass instead of six, but it did not exceed it.
@@ -269,8 +270,8 @@ Performance is therefore still rising at 250 cases, and the external scores show
 
 \subsection{Qualitative results}
 \begin{figure}[H]
-\centering\includegraphics[width=0.82\linewidth]{panel8.png}
-\caption{Qualitative results on the slice with the largest annotated area, with 3D Dice for the baseline and the six-model ensemble: the large internal gain, the large external gain, and the largest internal loss, shown deliberately.}
+\centering\includegraphics[width=0.88\linewidth]{09-qualitative-overlays.pdf}
+\caption{Qualitative results on the slice with the largest annotated area, with 3D Dice for the baseline and the six-model ensemble: an internal gain, an external gain, and the largest internal loss.}
 \end{figure}
 
 %% ------------------------------------------------------------------ 6
