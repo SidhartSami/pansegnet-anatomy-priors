@@ -4,7 +4,7 @@
 
 ### Anatomical priors, synthetic data, appearance randomisation, ensembling and self-training under a controlled, pre-specified protocol
 
-![Status](https://img.shields.io/badge/status-private%20research%20repository-444444?style=flat-square&logo=github&logoColor=white)
+![Status](https://img.shields.io/badge/status-public%20research%20repository-444444?style=flat-square&logo=github&logoColor=white)
 ![Task](https://img.shields.io/badge/task-pancreas%20segmentation-0072B2?style=flat-square)
 ![Modality](https://img.shields.io/badge/modality-T1%20MRI-0072B2?style=flat-square)
 ![Framework](https://img.shields.io/badge/framework-nnU--Net%20v1.7.0-009E73?style=flat-square)
@@ -336,7 +336,7 @@ This repository:
   author       = {Sami, Sidhart and Maunawwar, Aliyan and Armughan, Hadi},
   url          = {https://github.com/SidhartSami/pansegnet-anatomy-priors},
   year         = {2026},
-  howpublished = {Private research repository, Generative AI course project (AI4009)}
+  howpublished = {Public research repository, Generative AI course project (AI4009)}
 }
 ```
 
