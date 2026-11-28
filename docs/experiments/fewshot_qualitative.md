@@ -1,0 +1,9 @@
+# Qualitative comparison of few-shot adaptation and ensembling
+
+The examples use public PanSegData T1 MRI scans and expert pancreas annotations from Zhang et al. (2025), distributed under CC BY-NC 4.0. The axial slices are cropped around the union of the expert annotation and model predictions. [PanSegData](https://osf.io/kysnj/) · [Original paper](https://doi.org/10.1016/j.media.2024.103382)
+
+The previous method in the figure is the source-only six-model ensemble. The few-shot masks come from each scan's held-out validation fold. The three full-volume Dice comparisons are checked against the saved [ensemble results](../../results/ensemble_arm_c/v3_ext_percase.json) and [few-shot results](../../results/ensemble_arm_c/fewshot_percase.json).
+
+The two gain examples are the per-centre maxima at the two centres with the largest gains. The loss is the largest decrease across all 72 external scans. Within each case, the displayed slice has the greatest Dice difference in the same direction as the 3D change among slices containing at least 40% of the maximum expert-labelled pancreas area. These illustrative cases show variability. The numerical comparison in the report uses all 72 external cases.
+
+The [case metadata](../figures/fewshot-qualitative.json) stores the zero-based fold and slice indices and full-volume Dice values. For workspaces with the original prediction archives, run `export_fewshot_qualitative.py` on the training server and transfer its small mask export. Match it to files named `CASE_0000.nii.gz` with `join_fewshot_qualitative.py`, then render the merged NPZ with `render_fewshot_qualitative.py`. These scripts are in [scripts/experiments](../../scripts/experiments/). The publicly released checkpoints cover the source-only ensemble and self-trained model. The few-shot comparisons use the saved fold outputs.

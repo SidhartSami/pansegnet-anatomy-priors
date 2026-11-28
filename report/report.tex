@@ -27,9 +27,9 @@
 \vspace*{1.2cm}
 {\large AI4009 -- Generative AI \quad|\quad Fall 2026 \quad|\quad Final Project Report\par}
 \vspace{1.4cm}
-{\LARGE\bfseries Reproducing and Extending PanSegNet for\\[4pt] Pancreas Segmentation on T1-Weighted MRI\par}
+{\LARGE\bfseries Few-Shot Adaptation for Pancreas Segmentation\\[4pt] on T1-Weighted MRI\par}
 \vspace{0.6cm}
-{\large Anatomical priors, synthetic data, appearance randomisation, ensembling and self-training\\ under a controlled, pre-specified evaluation protocol\par}
+{\large A PanSegNet reproduction and comparison with source-only ensembling\par}
 \vspace{1.6cm}
 \begin{tabular}{@{}ll@{}}
 \textbf{Group members:} & Sidhart Sami (23I-2527) \\
@@ -51,15 +51,11 @@
 \vspace*{2.5cm}
 \begin{center}\Large\bfseries Abstract\end{center}
 \vspace{4pt}
-Automatic pancreas segmentation on MRI is clinically useful but difficult. PanSegNet (Zhang et al., 2025) reports a Dice score of 85.0 on T1-weighted MRI.
-We reproduce this on a centre-based split (Dice 0.8505 on 63 held-out cases) and show that the same model reaches only 0.788 on 72 cases from three unseen centres.
+Pancreas segmentation accuracy can fall when an MRI model is applied at another hospital. We reproduced PanSegNet on T1-weighted MRI and evaluated few-shot adaptation using labelled scans from the target centres. Three-fold evaluation on 72 external scans used 48 labelled target-centre cases for fine-tuning in each fold and 24 held-out cases for testing. Each test scan was evaluated by a model that had excluded it from training.
 
-Under decision rules fixed before the experiments, we test neighbouring-organ supervision, synthetic training images, appearance randomisation, test-time intensity correction, model ensembling, transductive self-training (which sees the unlabelled test images)
-and few-shot adaptation to the unseen centres, and we measure how performance depends on the amount of training data. A plain nnU-Net shows no detectable difference from the attention-augmented PanSegNet in our single-fold reproduction.
-Supervision, synthetic data, randomisation and intensity correction do not exceed run-to-run noise (about 0.14 Dice points). A six-model ensemble gives a consistent but small gain, just under our pre-set threshold: mean Dice rises from 0.8505 to 0.8587 internally and from 0.7878 to 0.7952 externally
-(trimmed paired gains of $+0.40$ and $+0.44$ Dice points, both $p<0.001$), with lower boundary error. Fine-tuning with 48 labelled external-centre cases, evaluated by three-fold cross-validation, is the only single change that meets the threshold
-($+0.88$ points externally, $p<0.001$, mean external Dice 0.7964), without loss of internal performance, although recall falls slightly. A learning curve shows that performance is still rising with the amount of training data: halving the training set from 250 to 125 cases costs about 1.1 points on both cohorts.
-The gains are modest and the gap between training and unseen centres remains. Negative results and limitations are reported in full.
+Few-shot adaptation raised mean external Dice from 0.7878 to 0.7964, with a 10\%-trimmed paired gain of $+0.88$ points (95\% interval $+0.61$ to $+1.14$). It was the only tested change to meet the pre-set improvement rule. Internal Dice stayed near 0.851, although external recall fell from 0.830 to 0.824. The six-model ensemble achieved similar external mean Dice (0.7952) and lower HD95 (7.26 versus 9.37 mm) using only source-centre training data.
+
+The reproduction reached 0.8505 internally and confirmed the decline in accuracy at unseen centres. Anatomy supervision, appearance randomisation, test-time correction and synthetic-data training yielded no clear gain in the tested settings. The few-shot result quantifies adaptation at centres with labelled cases. The original cross-centre gap remains under source-only training.
 
 \vspace{10pt}
 \textbf{Keywords:} pancreas segmentation, magnetic resonance imaging, domain shift, ensemble learning, few-shot adaptation, learning curve.
@@ -187,6 +183,33 @@ Authors' released weights & -- & -- & -- & 0.7904 \\
 Our PanSegNet scores 0.8505, which is numerically consistent with the paper's five-fold cross-validation value of 85.0 (we ran one fold; the paper's Table~7 lists 86.02 for the same model, apparently on a different evaluation set). The authors' released weights give a similar external result (0.790); their training data are not documented to us, so this is context only. We detected no significant difference between PanSegNet and plain nnU-Net (paired Wilcoxon $p=0.71$--$0.93$) and longer nnU-Net training made no detectable difference.
 The drop from internal to external centres is about six points, and about nine at the lowest-scoring centre (MCA). Our per-centre external Dice (0.808 at NWU, 0.790 at AHN, 0.762 at MCA) is close to the values the paper reports for the same centres (0.816, 0.798, 0.762).
 
+\subsection{Few-shot target-centre adaptation}\label{sec:fewshot}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+External metric (72 cases) & Baseline & Few-shot & Trimmed paired change [95\% interval] & $p$ \\
+\midrule
+Dice & 0.7878 & 0.7964 & $+0.0088$ [$+0.0061,+0.0114$] & $<0.001$ \\
+HD95 (mm) & 10.07 & 9.37 & $-0.20$ [$-0.38,-0.003$] & 0.025 \\
+ASSD (mm) & 2.36 & 2.14 & $-0.094$ [$-0.20,-0.049$] & $<0.001$ \\
+Precision & 0.767 & 0.786 & $+0.019$ [$+0.012,+0.025$] & $<0.001$ \\
+Recall & 0.830 & 0.824 & $-0.006$ [$-0.011,-0.001$] & 0.026 \\
+\bottomrule
+\end{tabular}
+\caption{Few-shot adaptation against the baseline. Every external case is scored by a fold model that did not train on it.}
+\end{table}
+This is the only single change that meets the pre-set rule: the external gain exceeds 0.5 points, internal Dice is unchanged (0.8505 against 0.8504) and the surface distances do not worsen. The gain appears in all three folds and at all three centres (NWU 0.808 to 0.819, AHN 0.790 to 0.795, MCA 0.762 to 0.771); 11 cases improve by more than 2 points and 4 worsen.
+Recall falls slightly, so not every metric improves. Compared with the ensemble, the trimmed paired Dice gain is 0.42 points ($p=0.022$), but mean external Dice is almost the same (0.7964 against 0.7952) and the ensemble has the lower mean HD95 (7.26 against 9.37 mm). This is adaptation using external labels, not better generalisation to unseen centres.
+
+We illustrate two centre-specific gains and the largest external decline in Fig.~\ref{fig:fewshot-qualitative}.
+
+\begin{figure}[!tb]
+\centering\includegraphics[width=0.98\linewidth]{fewshot-qualitative.pdf}
+\caption{Held-out external examples comparing the six-model ensemble and few-shot adaptation. Each row shows an axial slice selected to illustrate the direction of the 3D Dice change. Eligible slices contain at least 40\% of the maximum expert-labelled pancreas area. Dice scores are for the full volume. The two gains are the largest per-centre gains at the two centres with the largest gains (MCA and AHN), and the loss is the largest decline in the external cohort (NWU).}
+\label{fig:fewshot-qualitative}
+\end{figure}
+
 \subsection{Modifications}
 \begin{table}[H]
 \centering\small
@@ -201,7 +224,7 @@ Test-time N4 correction & Unchanged (external 0.7867 against 0.7878). With histo
 Baseline repeat (seed) & 0.8519: differs by 0.0014 from the baseline, the noise floor. \\
 \textbf{Ensemble (six models)} & \textbf{Internal 0.8587, external 0.7952; small consistent gain on both cohorts, just under the pre-set bar (below).} \\
 Self-training (transductive) & Internal 0.8576; external 0.7952, the same as the ensemble in a single network. \\
-\textbf{Few-shot adaptation} & \textbf{External 0.7964, trimmed gain $+0.0088$; internal unchanged; meets the pre-set rule (below).} \\
+\textbf{Few-shot adaptation} & \textbf{External 0.7964, trimmed gain $+0.0088$; internal unchanged; meets the pre-set rule (Section~\ref{sec:fewshot}).} \\
 \bottomrule
 \end{tabular}
 \caption{Outcome of each modification (details in the repository reports).}
@@ -232,25 +255,6 @@ A four-model ensemble fixed before any ensemble result was seen gives $+0.0036$ 
 \textbf{Ensemble size and the attention block.} Each further model beyond three or four adds under 0.0003 Dice. The two plain nnU-Net models, which have no attention block, ensemble to $+0.0015$ (internal) and $+0.0028$ (external), similar to an average pair of any models ($+0.0026$, $+0.0027$).
 A self-trained single network reaches the ensemble's external Dice (0.7952) with one forward pass instead of six, but it did not exceed it.
 
-\subsection{Few-shot adaptation}
-\begin{table}[H]
-\centering\small
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-External metric (72 cases) & Baseline & Few-shot & Trimmed paired change [95\% interval] & $p$ \\
-\midrule
-Dice & 0.7878 & 0.7964 & $+0.0088$ [$+0.0061,+0.0114$] & $<0.001$ \\
-HD95 (mm) & 10.07 & 9.37 & $-0.20$ [$-0.38,-0.003$] & 0.025 \\
-ASSD (mm) & 2.36 & 2.14 & $-0.094$ [$-0.20,-0.049$] & $<0.001$ \\
-Precision & 0.767 & 0.786 & $+0.019$ [$+0.012,+0.025$] & $<0.001$ \\
-Recall & 0.830 & 0.824 & $-0.006$ [$-0.011,-0.001$] & 0.026 \\
-\bottomrule
-\end{tabular}
-\caption{Few-shot adaptation against the baseline. Every external case is scored by a fold model that did not train on it.}
-\end{table}
-This is the only single change that meets the pre-set rule: the external gain exceeds 0.5 points, internal Dice is unchanged (0.8505 against 0.8504) and the surface distances do not worsen. The gain appears in all three folds and at all three centres (NWU 0.808 to 0.819, AHN 0.790 to 0.795, MCA 0.762 to 0.771); 11 cases improve by more than 2 points and 4 worsen.
-Recall falls slightly, so not every metric improves. Compared with the ensemble, the typical case is 0.42 points higher ($p=0.022$), but mean external Dice is almost the same (0.7964 against 0.7952) and the ensemble has the lower mean HD95 (7.26 against 9.37 mm). This is adaptation using external labels, not better generalisation to unseen centres.
-
 \subsection{Effect of training-set size}
 \begin{table}[H]
 \centering\small
@@ -268,17 +272,9 @@ Training cases & Internal Dice & External Dice & External HD95 (mm) & External r
 Relative to the average of the two runs on all 250 cases, training on 125 cases changes the trimmed Dice by $-1.08$ points internally (95\% interval $-1.56$ to $-0.68$) and $-1.10$ externally ($-1.73$ to $-0.56$); with 62 cases the changes are $-2.30$ and $-1.80$ points.
 Performance is therefore still rising at 250 cases, and the external scores show no clear plateau. The step from 125 to 250 cases is worth more than any single change we tested. Each subset was trained once with one random draw, and the curve does not show how much would be gained beyond 250 cases.
 
-\subsection{Qualitative results}
-\begin{figure}[H]
-\centering\includegraphics[width=0.88\linewidth]{09-qualitative-overlays.pdf}
-\caption{Qualitative results on the slice with the largest annotated area, with 3D Dice for the baseline and the six-model ensemble: an internal gain, an external gain, and the largest internal loss.}
-\end{figure}
-
 %% ------------------------------------------------------------------ 6
 \section{Discussion}
-\textbf{What still limits the method and what we did about it.} The practical weakness after the paper is the gap to unseen centres (about 79 against 85). We tried to narrow it with extra supervision (anatomy priors), synthetic images, robustness to appearance (randomisation and intensity correction),
-variance reduction (ensembling, self-training) and labelled data from the new centres (few-shot adaptation). Variance reduction helped slightly and labelled target-centre data helped most; test-time intensity corrections did not help, so the gap is not a simple global intensity effect. None of these closes the gap.
-Our practical options are a small ensemble, or a single network trained on its pseudo-labels, which gain about 0.4 points and lower boundary error on both cohorts, or, when some labelled scans from a new hospital are available, fine-tuning, which gains about 0.9 points externally with a small loss of recall.
+\textbf{Target-centre adaptation.} Fine-tuning with 48 labelled cases per fold gave the largest trimmed external Dice gain while preserving internal Dice. A source-only ensemble reached a similar mean Dice and had lower boundary error, and few-shot recall declined slightly. The choice depends on the availability of labelled target scans and the evaluation metric. The source-only cross-centre gap remained.
 
 \textbf{On the attention block.} In our reproduction, plain nnU-Net matched PanSegNet, alone and in ensembles. This is an observation under our setup, not proof that the block is useless: the original runs were not seeded, we ran one fold, and the paper's own plain nnU-Net baseline scored five points lower than ours. We could not tell whether the difference comes from baseline configuration, split, or a genuine small effect.
 
@@ -301,10 +297,7 @@ A natural next step is to train with more annotated cases from more centres.
 
 %% ------------------------------------------------------------------ 8
 \section{Conclusion}
-In a single-fold reproduction of PanSegNet on T1 MRI, our results were numerically consistent with the paper's internal value (Dice 0.8505 against 85.0) and with its reported drop on unseen centres. Under pre-specified rules, anatomy priors, synthetic images, appearance randomisation and test-time corrections gave no improvement beyond noise.
-Ensembling and a single self-trained network (transductive: it saw the unlabelled test images) gave a small, consistent gain just under our pre-set threshold (about 0.4 points internally and externally, with lower boundary error). Few-shot adaptation with 48 labelled external cases met the threshold (about 0.9 points externally, internal performance unchanged, recall slightly lower),
-and the learning curve showed that performance is still rising with more training data. In our reproduction the attention block showed no measurable advantage over plain nnU-Net; this is an observation from one fold, one run per model and unseeded originals, not proof that the block is useless.
-The gains are modest, but the protocol, negative findings and released checkpoints let others build on them.
+Few-shot target-centre adaptation was the only tested change that met the pre-set improvement rule. Fine-tuning with 48 labelled target-centre cases per fold increased mean external Dice from 0.7878 to 0.7964 and gave a $+0.88$-point trimmed paired gain. The source-only ensemble achieved 0.7952 with lower boundary error. Few-shot performance is cross-validated adaptation at centres with labelled examples. The single-fold PanSegNet reproduction confirmed the source-only drop at unseen centres, and synthetic-data training did not improve performance in its feasibility test.
 
 \section*{Reproducibility}
 Code, reports, results, figures, the original paper and the released checkpoints (with SHA-256 hashes and a restore script) are in \gh. Data: PanSegData at \url{https://osf.io/kysnj/} (see the repository README for download instructions).
