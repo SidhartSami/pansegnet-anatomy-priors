@@ -1,8 +1,8 @@
-# Preprint draft
+# Final preprint manuscript
 
-[Read the manuscript PDF](manuscript.pdf). The draft focuses on few-shot adaptation at labelled target centres. It uses single-column versions of the study overview, ensemble-size plot and few-shot qualitative comparison. The artwork in the study overview is schematic.
+[Read the manuscript PDF](manuscript.pdf). The manuscript focuses on few-shot adaptation at labelled target centres. It uses single-column versions of the study overview, ensemble-size plot and few-shot qualitative comparison. The artwork in the study overview is schematic.
 
-The original manuscript was available as a compiled PDF. The draft PDF contains the revised writing and figures. The original manuscript source is separate from this repository. The replacement figures are supplied separately in [figures](figures/) for placement in the original manuscript source.
+The original manuscript was available as a compiled PDF. The final PDF contains the revised writing and figures. The original manuscript source is separate from this repository. The replacement figures are supplied separately in [figures](figures/) for placement in the original manuscript source.
 
 ## Regenerate the figures
 

@@ -12,7 +12,7 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Protocol](https://img.shields.io/badge/protocol-pre--specified%20decision%20rules-E69F00?style=flat-square)
 
-[Course report (PDF)](report/report.pdf) &nbsp;|&nbsp; [Preprint draft (PDF)](preprint/manuscript.pdf) &nbsp;|&nbsp; [Abstract](#abstract) &nbsp;|&nbsp; [Results](#4-results) &nbsp;|&nbsp; [Qualitative](#5-qualitative-results) &nbsp;|&nbsp; [Checkpoints](#7-released-checkpoints) &nbsp;|&nbsp; [Reproducibility](#8-reproducing-the-experiments) &nbsp;|&nbsp; [Data](#10-data-availability-and-responsible-use) &nbsp;|&nbsp; [Citation](#11-citation)
+[Final course report (PDF)](report/report.pdf) &nbsp;|&nbsp; [Final preprint manuscript (PDF)](preprint/manuscript.pdf) &nbsp;|&nbsp; [Abstract](#abstract) &nbsp;|&nbsp; [Results](#4-results) &nbsp;|&nbsp; [Qualitative](#5-qualitative-results) &nbsp;|&nbsp; [Checkpoints](#7-released-checkpoints) &nbsp;|&nbsp; [Reproducibility](#8-reproducing-the-experiments) &nbsp;|&nbsp; [Data](#10-data-availability-and-responsible-use) &nbsp;|&nbsp; [Citation](#11-citation)
 
 </div>
 
@@ -265,7 +265,7 @@ A GPU run of 600 epochs takes about 13 to 15 hours on one GPU (about 82 s per ep
 |---|---|
 | `README.md` | This document |
 | `report/` | Final course report (`report.pdf`), LaTeX source and figures |
-| `preprint/` | Preprint draft and matching single-column figures |
+| `preprint/` | Final preprint manuscript and matching single-column figures |
 | `docs/paper/` | Copy of the original paper (Zhang et al., 2025; CC BY) |
 | `docs/experiments/` | Per-experiment reports: ensembling and adaptation, anatomy priors, synthetic data, statistics, loss definition |
 | `docs/figures/` | Figures used in this README and the qualitative overlays |
