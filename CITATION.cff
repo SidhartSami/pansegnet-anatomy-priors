@@ -1,0 +1,41 @@
+# CITATION.cff
+cff-version: 1.2.0
+message: "If you use this codebase, model checkpoints, or findings in your research, please cite it as below."
+title: "Few-Shot Adaptation for Pancreas Segmentation on T1-Weighted MRI: A PanSegNet Reproduction and Comparison with Source-Only Ensembling"
+authors:
+  - family-names: Sami
+    given-names: Sidhart
+    affiliation: "National University of Computer and Emerging Sciences (FAST-NUCES)"
+  - family-names: Maunawwar
+    given-names: Aliyan
+    affiliation: "National University of Computer and Emerging Sciences (FAST-NUCES)"
+  - family-names: Armughan
+    given-names: Hadi
+    affiliation: "National University of Computer and Emerging Sciences (FAST-NUCES)"
+version: 1.0.0
+date-released: 2026-11-28
+repository-code: "https://github.com/SidhartSami/pansegnet-anatomy-priors"
+keywords:
+  - "medical image segmentation"
+  - "pancreas segmentation"
+  - "magnetic resonance imaging"
+  - "domain adaptation"
+  - "few-shot learning"
+  - "deep learning"
+  - "nnU-Net"
+  - "PanSegNet"
+license: "Apache-2.0"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Sami
+      given-names: Sidhart
+    - family-names: Maunawwar
+      given-names: Aliyan
+    - family-names: Armughan
+      given-names: Hadi
+  title: "Few-Shot Adaptation for Pancreas Segmentation on T1-Weighted MRI: A PanSegNet Reproduction and Comparison with Source-Only Ensembling"
+  journal: "AI4009 Generative AI Research Project Series"
+  year: 2026
+  month: 11
+  url: "https://github.com/SidhartSami/pansegnet-anatomy-priors"
