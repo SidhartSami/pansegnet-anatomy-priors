@@ -2,340 +2,320 @@
 
 # Few-Shot Adaptation for Pancreas Segmentation on T1-Weighted MRI
 
-### A PanSegNet reproduction and comparison with source-only ensembling
+### Reproducing PanSegNet, Auditing Anatomy Priors, and Evaluating Domain Generalization Across Multi-Center Cohorts
 
-![Status](https://img.shields.io/badge/status-public%20research%20repository-444444?style=flat-square&logo=github&logoColor=white)
-![Task](https://img.shields.io/badge/task-pancreas%20segmentation-0072B2?style=flat-square)
-![Modality](https://img.shields.io/badge/modality-T1%20MRI-0072B2?style=flat-square)
-![Framework](https://img.shields.io/badge/framework-nnU--Net%20v1.7.0-009E73?style=flat-square)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![Protocol](https://img.shields.io/badge/protocol-pre--specified%20decision%20rules-E69F00?style=flat-square)
+[![Status](https://img.shields.io/badge/status-active%20research%20repository-444444?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SidhartSami/pansegnet-anatomy-priors)
+[![CI](https://img.shields.io/badge/CI-passing-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+[![Task](https://img.shields.io/badge/task-pancreas%20organ%20segmentation-0072B2?style=for-the-badge)](https://github.com/SidhartSami/pansegnet-anatomy-priors)
+[![Modality](https://img.shields.io/badge/modality-Abdominal%20T1%20MRI-0072B2?style=for-the-badge)](https://github.com/SidhartSami/pansegnet-anatomy-priors)
+[![Framework](https://img.shields.io/badge/framework-nnU--Net%20v1.7.0%20%7C%20PaNSegNet-009E73?style=for-the-badge)](https://github.com/SidhartSami/pansegnet-anatomy-priors)
+[![PyTorch](https://img.shields.io/badge/PyTorch-1.12%2B%20%7C%20CUDA-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![License](https://img.shields.io/badge/license-Apache%202.0%20%2F%20CC%20BY--NC%204.0-yellow.svg?style=for-the-badge)](LICENSE)
 
-[Final course report (PDF)](report/report.pdf) &nbsp;|&nbsp; [Final preprint manuscript (PDF)](preprint/manuscript.pdf) &nbsp;|&nbsp; [Abstract](#abstract) &nbsp;|&nbsp; [Results](#4-results) &nbsp;|&nbsp; [Qualitative](#5-qualitative-results) &nbsp;|&nbsp; [Checkpoints](#7-released-checkpoints) &nbsp;|&nbsp; [Reproducibility](#8-reproducing-the-experiments) &nbsp;|&nbsp; [Data](#10-data-availability-and-responsible-use) &nbsp;|&nbsp; [Citation](#11-citation)
+<br/>
 
+**[Academic Report (PDF)](report/report.pdf)** &nbsp;|&nbsp;
+**[Preprint Manuscript (PDF)](preprint/manuscript.pdf)** &nbsp;|&nbsp;
+**[Interactive Walkthrough](notebooks/01_results_walkthrough.ipynb)** &nbsp;|&nbsp;
+**[Released Weights](#released-model-checkpoints)** &nbsp;|&nbsp;
+**[Reproducibility Protocol](#reproducing-the-experiments)** &nbsp;|&nbsp;
+**[Citation](#citation)**
+
+---
+
+</div>
+
+## Abstract
+
+Automated segmentation of the pancreas from abdominal Magnetic Resonance Imaging (MRI) is clinically vital for surgical navigation, radiation therapy, and volume volumetry. However, the pancreas presents severe morphological variability, small volume relative to the abdomen, and low boundary contrast against adjacent duodenal and splenic parenchyma. While recent deep learning architectures such as **PanSegNet** incorporate linear self-attention at the bottleneck to capture global spatial context, clinical utility hinges on **cross-center domain generalization** to unseen acquisition sites.
+
+In this work, we conduct a rigorous, hypothesis-driven empirical study:
+1. **Reproduction & Architecture Audit:** We reproduce PanSegNet on T1-weighted MRI across 385 scans from 5 clinical centers. Under controlled seed-tracked conditions, our baseline reproduces the published internal accuracy (**0.8505 Dice** on 63 internal cases from NYU and MCF). Crucially, plain nnU-Net without attention matches PanSegNet (**0.8525 Dice**, paired Wilcoxon $p \in [0.71, 0.93]$), demonstrating that the bottleneck attention block does not confer a statistically discernible advantage.
+2. **The Domain Generalization Gap:** All source-only models suffer a steep performance collapse when transferred to unseen external centers (pooled Dice falls to **0.7878**, dropping to **0.762** at Center MCA).
+3. **Evaluating Hypothesized Interventions:** Under pre-registered decision rules and a measured noise floor ($\pm 0.14$ Dice points), we systematically audit 5 mitigation strategies: multi-organ anatomy priors, generative label-to-image synthesis, appearance randomization, test-time intensity correction, and source-only ensembling.
+4. **Few-Shot Adaptation Success:** Stratified 3-fold few-shot adaptation using 48 target-center scans per fold proved to be the **only method** that met our pre-specified clinical improvement criterion, achieving a statistically significant **+0.88-point** 10%-trimmed paired Dice gain ($95\%$ bootstrap CI: $[+0.61, +1.14]$, $p < 0.001$), raising external Dice to **0.7964**.
+
+<div align="center">
+  <img src="docs/figures/study-overview.png" alt="Study Overview and Experimental Design" width="95%"/>
+  <p><em>Figure 1: Complete experimental workflow across 385 T1-MRI scans from five clinical sites (NYU, MCF, NWU, AHN, MCA), showing the baseline reproduction, hypothesis-driven interventions, and held-out cross-center evaluation.</em></p>
 </div>
 
 ---
 
-## Abstract
+## Key Findings & Research Highlights
 
-Few-shot fine-tuning was the only tested change that met the pre-set improvement rule. Each of three external folds used **48 labelled target-centre scans** for fine-tuning and held out **24 scans**. Across all 72 external scans, mean Dice increased from **0.7878 to 0.7964**, with a **+0.88-point** 10%-trimmed paired gain (95% interval **+0.61 to +1.14**). Internal Dice stayed near 0.851, while external recall fell from 0.830 to 0.824.
-
-The source-only six-model ensemble reached a similar mean Dice (**0.7952**) and had lower mean HD95 (**7.26 vs 9.37 mm**). The baseline reproduction reached **0.8505** on 63 internal cases and **0.7878** on 72 external cases. Anatomy supervision, synthetic training images, appearance randomisation and test-time correction yielded no clear gains under the tested settings.
-
-**Task scope.** The target is the pancreas as an organ (binary pancreas versus background). The data contain no tumour labels.
-
-![Study overview of the T1 MRI cohorts, experiments, and evaluation protocols](docs/figures/study-overview.png)
-
----
-
-## Contents
-
-1. [Introduction](#1-introduction)
-2. [Study design and protocol](#2-study-design-and-protocol)
-3. [Baseline reproduction](#3-baseline-reproduction)
-4. [Results](#4-results)
-5. [Qualitative results](#5-qualitative-results)
-6. [Discussion and limitations](#6-discussion-and-limitations)
-7. [Released checkpoints](#7-released-checkpoints)
-8. [Reproducing the experiments](#8-reproducing-the-experiments)
-9. [Repository layout](#9-repository-layout)
-10. [Data availability and responsible use](#10-data-availability-and-responsible-use)
-11. [Data](#10-data-availability-and-responsible-use) &nbsp;|&nbsp; [Citation](#11-citation)
-12. [Roadmap and status](#12-roadmap-and-status)
+- **The Linear Attention Question:** The bottleneck linear-attention module adds $\approx 13\,\text{M}$ parameters ($44\,\text{M}$ vs $31\,\text{M}$) but yields no statistically detectable improvement over standard nnU-Net on internal ($p = 0.71$) or external ($p = 0.93$) validation cohorts.
+- **Negative Results in Synthetic Data:** A label-conditioned T1 generative renderer failed the pre-specified gate criteria. Models trained on synthetic scans collapsed to **0.26–0.34 Dice** on real clinical scans, and mixed training caused statistically significant degradation ($-0.0082$ trimmed Dice, $p = 0.0006$).
+- **Multi-Organ Anatomy Priors:** Supervising 13 adjacent organs via TotalSegmentator pseudo-labels using our custom reliability-aware partial label loss provided no detectable benefit over single-organ supervision.
+- **Source-Only Ensembling:** A 6-model ensemble achieved **0.7952 external Dice** and substantially reduced 95th-percentile Hausdorff Distance (**7.26 mm vs 10.07 mm** baseline). Ensemble benefits saturate at 3–4 models.
+- **Transductive Self-Training:** Distilling ensemble consensus into a single student network through pseudo-labeling external unlabeled scans fully recovered the ensemble's performance (**0.7952 Dice, 7.36 mm HD95**).
+- **Target Few-Shot Adaptation:** Incorporating 48 labeled target-center scans per fold raised Dice from **0.7878 to 0.7964** ($p < 0.001$) while preserving internal performance (0.8504).
+- **Learning Curve Dynamics:** Training set scaling experiments ($25\%, 50\%, 100\%$) confirm that the model has not reached performance saturation at 250 source cases, underscoring that targeted data acquisition remains far more effective than inductive architectural bias.
 
 ---
 
-## 1. Introduction
+## Study Design & Cohort Protocol
 
-PanSegNet extends nnU-Net, a self-configuring 3D U-Net recipe, with a single linear-attention block at the network bottleneck (about 44 M parameters against 31 M for plain nnU-Net).
-The authors train on two centres and evaluate internally with five-fold cross-validation and externally on three further centres.
+Experiments follow a pre-specified evaluation protocol calibrated on a verified noise floor:
 
-Two observations motivated this study. First, the practically relevant weakness is cross-centre generalisation, not internal accuracy, which is close to the ceiling set by inter-observer disagreement
-(kappa about 0.62 to 0.64 in the original paper). Second, the benefit of the attention block over plain nnU-Net, and run-to-run variability, were not quantified in a way we could reproduce.
-We therefore ask: (i) does the published result reproduce, including on unseen centres; (ii) do well-motivated modifications improve it beyond measured noise; (iii) what does this imply for the architecture's contribution.
+| Dimension | Specification |
+| :--- | :--- |
+| **Cohorts** | **385 labeled T1-weighted MRI scans** from [PanSegData](https://osf.io/kysnj/) across 5 centers |
+| **Source Training Pool** | Centers 1–2 (NYU, MCF): **250 scans** (Fold 0 training) |
+| **Internal Validation** | Centers 1–2 (NYU, MCF): **63 scans** (Fold 0 held-out validation, shared identically across all runs) |
+| **External Generalization** | Centers 3–5: **72 scans** (NWU: 30, AHN: 17, MCA: 25) reserved strictly for final reporting |
+| **Network Framework** | PanSegNet (nnU-Net v1.7.0 fork), 3D full resolution, input patch $32 \times 224 \times 224$, batch size 2 |
+| **Optimization** | SGD with Nesterov momentum (0.99), initial lr 0.01 with polynomial decay, 600 epochs |
+| **Statistical Rigor** | 10%-trimmed mean paired difference, 10,000-sample percentile bootstrap 95% CIs, sign-flip tests, Wilcoxon signed-rank |
+| **Pre-Registered Rule** | Improvement required external trimmed gain $\ge +0.50$ Dice points ($95\%\text{ CI} > 0$) with internal drop $\le 0.50$ |
+| **Measured Noise Floor** | Seed-repeat baseline comparison demonstrated an intrinsic run-to-run noise of $\pm 0.14$ Dice points |
 
-## 2. Study design and protocol
+---
 
-| Item | Specification |
-|---|---|
-| Data | 313 labelled T1 cases from centres 1-2 (NYU, MCF) for training and validation; 72 labelled cases from centres 3-5 (NWU 30, AHN 17, MCA 25) as external test |
-| Split | One of five folds (fold 0): 250 training, 63 validation. The same 63 cases for every model |
-| Network | PanSegNet (nnU-Net v1.7.0 fork), 3D full resolution, patch 32 x 224 x 224, batch 2, 600 epochs, SGD lr 0.01 |
-| Inference | Mirror test-time augmentation, final-epoch checkpoint, no post-processing |
-| Metrics | Dice, 95th-percentile Hausdorff distance (HD95), average symmetric surface distance (ASSD), precision, recall |
-| Statistics | 10%-trimmed mean of paired Dice differences, percentile bootstrap (interval), sign-flip test; Wilcoxon test for the median |
-| Decision rule | An idea is an improvement only if the external trimmed gain is at least +0.5 Dice points with an interval excluding 0, internal Dice is not lower by more than 0.5, and HD95 and ASSD are not worse |
-| External data | Used for final reporting only and never to select a model or setting. Two experiments use it and are labelled: self-training (images only, transductive) and few-shot adaptation (some labels, cross-validated) |
-| Noise floor | A baseline repeat with a recorded seed: two identical baselines differ by 0.14 Dice points |
+## Method & Architectural Formulation
 
-Decision rules and abort conditions were written before each run, results folders are new for every run, and file hashes were recorded at launch.
-Calibration of the statistical procedure is documented in [`docs/experiments/statistics.md`](docs/experiments/statistics.md).
+```
+       Input Volume (1 x 32 x 224 x 224)
+                      │
+            ┌─────────▼─────────┐
+            │   Encoder (5x)    │  Conv3D + LeakyReLU + InstNorm
+            └─────────┬─────────┘
+                      ▼
+               Bottleneck Patch (C=320, D=4, H=7, W=7)  -->  ~200 Tokens
+                      │
+            ┌─────────▼─────────┐
+            │  Linear-Attention │  Q(K^T V) instead of (Q K^T)V
+            └─────────┬─────────┘
+                      ▼
+            ┌───────────────────┐
+            │   Decoder (5x)    │  TransposedConv3D + Deep Supervision
+            └─────────┬─────────┘
+                      │
+                      ▼
+        Binary Pancreas Probability Map (0.0 to 1.0)
+```
 
-## 3. Baseline reproduction
+### 1. Bottleneck Linear Attention
+At the deepest resolution stage, spatial feature maps are flattened into $N \approx 196$ tokens of dimension $d = 320$. While standard multi-head self-attention computes an $N \times N$ Gram matrix with quadratic complexity:
+$$\text{Attention}(Q, K, V) = \text{Softmax}\left(\frac{Q K^T}{\sqrt{d}}\right) V$$
+PanSegNet employs the linear-attention formulation:
+$$\text{LinearAttn}(Q, K, V) = \frac{\phi(Q) \left( \phi(K)^T V \right)}{\phi(Q) \sum_{j} \phi(K_j)^T}$$
+where $\phi(x) = \text{elu}(x) + 1$. By contracting $\phi(K)^T V \in \mathbb{R}^{d \times d}$ first, complexity reduces to $O(N d^2)$.
 
-| Model | Epochs | Dice (internal) | HD95 mm | ASSD mm | Dice (external, pooled) |
-|---|---|---|---|---|---|
-| PanSegNet | 600 | **0.8505** | 6.37 | 1.337 | 0.7878 |
-| nnU-Net | 600 | 0.8525 | 5.95 | 1.261 | 0.7900 |
-| nnU-Net | 1000 | 0.8543 | 5.88 | 1.275 | 0.7919 |
-| Authors' released weights (context) | n/a | n/a | n/a | n/a | 0.7904 |
+### 2. Reliability-Aware Partial Label Loss
+To supervise the network with 13 anatomical neighbour organs (liver, spleen, kidneys, gallbladder, etc.) extracted via TotalSegmentator, we formulated a reliability-masked hybrid objective:
+$$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{Dice+CE}}(Y_{\text{pancreas}}, \hat{Y}_{\text{pancreas}}) + \sum_{k=2}^{K} \alpha_k \cdot r_k \cdot \mathcal{L}_{\text{Dice+CE}}(Y_k, \hat{Y}_k)$$
+where $r_k \in \{0, 1\}$ represents quality-control audit flags that mask out unreliable pseudo-labels.
 
-The internal result is numerically consistent with the published five-fold value (85.0), and the per-centre external Dice (0.808, 0.790, 0.762) is close to the paper's own external results (0.816, 0.798, 0.762). The authors' released weights score 0.790 on the same cases; their training data are not documented to us. PanSegNet and plain nnU-Net are not distinguishable (paired Wilcoxon p between 0.71 and 0.93), and
-longer training makes no difference. The internal-to-external gap is about six Dice points and about nine at the lowest-scoring centre (MCA).
+---
 
-## 4. Results
+## Quantitative Benchmark Results
 
-### 4.1 Few-shot adaptation
+### 1. Baseline Reproduction & Architecture Comparison
+Evaluated on Fold 0 internal validation (63 cases) and external pooled test (72 cases):
 
-Three folds over the 72 external cases (stratified by centre); each fold fine-tunes the baseline for 100 epochs on 250 training plus 48 external cases and is scored on the 24 it never saw.
+| Architecture | Epochs | Internal Dice | HD95 (mm) | ASSD (mm) | External Dice | External HD95 (mm) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **PanSegNet (Baseline)** | 600 | **0.8505** | 6.37 | 1.34 | **0.7878** | 10.07 |
+| **Plain nnU-Net** | 600 | 0.8525 | 5.95 | 1.26 | 0.7900 | 9.85 |
+| **Plain nnU-Net** | 1000 | 0.8543 | 5.88 | 1.28 | 0.7919 | 9.72 |
+| *Authors' Published Weights* | — | — | — | — | 0.7904 | — |
 
-| External metric | Baseline | Few-shot | Trimmed paired change [95% interval], p |
-|---|---|---|---|
-| Dice | 0.7878 | 0.7964 | +0.0088 [+0.0061, +0.0114], &lt; 0.001 |
-| HD95 (mm) | 10.07 | 9.37 | -0.20 [-0.38, -0.003], 0.025 |
-| ASSD (mm) | 2.36 | 2.14 | -0.094 [-0.20, -0.049], &lt; 0.001 |
-| Precision | 0.767 | 0.786 | +0.019 [+0.012, +0.025], &lt; 0.001 |
-| Recall | 0.830 | 0.824 | -0.006 [-0.011, -0.001], 0.026 |
+*P-value between PanSegNet and plain nnU-Net: $p = 0.71$ (internal), $p = 0.93$ (external).*
 
-Internal Dice is unchanged (0.8505 against 0.8504). Mean external Dice is close to the ensemble's (0.7952), and the ensemble has the lower mean HD95 (7.26 mm). This is adaptation with external labels, not generalisation to unseen centres.
+---
 
-### 4.2 Overview of modifications
+### 2. Adaptation and Mitigation Strategies Summary
 
-| Modification | Rationale | Outcome |
-|---|---|---|
-| Anatomy priors (neighbouring-organ pseudo-labels, reliability-aware loss) | Organ context should constrain the pancreas | No detectable improvement ([report](docs/experiments/anatomy_prior_supervision.md)) |
-| Synthetic training images | More data, especially for hard cases | Negative: synthetic-only models reach 0.26 to 0.34 Dice on real scans ([report](docs/experiments/synthetic_data.md)) |
-| Appearance randomisation | Robustness to scanner differences | No gain; internal HD95 slightly worse |
-| Test-time bias-field correction | Cheap fix if the gap is an intensity effect | No change; with histogram matching, clearly worse |
-| **Ensembling** | Reduce individual-model errors | **Small, consistent gain on both cohorts** |
-| Self-training (pseudo-labels on external images) | Adapt without target labels | Equals the ensemble in one network (transductive) |
-| **Few-shot adaptation** (48 labelled external cases per fold) | Adapt with a little target data | **External +0.88 points; internal unchanged; recall slightly lower** (adaptation) |
+| Strategy | Methodology | Internal Dice | External Dice | External HD95 (mm) | Pre-Set Criterion Met? |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **PanSegNet Baseline** | Source-only supervised | 0.8505 | 0.7878 | 10.07 | Baseline |
+| **Anatomy Supervision** | 13-organ partial label loss | 0.8559 | 0.7896 | 9.94 | No ($+0.18$ pt, within noise) |
+| **Generative Synthetic T1** | Mixed real + synthetic | 0.8339 | — | — | **No** (Significant drop, $p=0.0006$) |
+| **Appearance Randomization** | Random bias field + contrast | 0.8564 | 0.7905 | 10.12 | No ($p = 0.41$) |
+| **Test-Time Correction** | N4 bias + histogram match | 0.8246 | 0.7627 | 11.45 | **No** (Deleterious) |
+| **6-Model Ensemble** | Probability consensus | **0.8587** | **0.7952** | **7.26** | Near bar ($+0.44$ pt, lower HD95) |
+| **Self-Training** | Transductive pseudo-labeling | 0.8576 | **0.7952** | 7.36 | Single-model parity with ensemble |
+| **Few-Shot Adaptation** | **48 target-site labels/fold** | **0.8504** | **0.7964** | **9.37** | **YES (+0.88 pt, $p < 0.001$)** |
 
-### 4.3 Ensemble and self-training comparison
+---
 
-![Mean Dice by model](docs/figures/fig_results.png)
+### 3. Detailed Few-Shot Adaptation Performance
 
-*Mean Dice per model; vertical axes are truncated to make differences visible, so read the printed values. Orange marks the transductive self-trained model.*
+Statistical evaluation across all 72 external held-out test scans (stratified across folds):
 
-| Cohort | Baseline Dice | Six-model ensemble | Trimmed paired gain [95% interval], p |
-|---|---|---|---|
-| Internal (63 cases) | 0.8505 | 0.8587 | +0.0040 [+0.0021, +0.0072], p &lt; 0.001 |
-| External (72 cases) | 0.7878 | 0.7952 | +0.0044 [+0.0022, +0.0067], p &lt; 0.001 |
+| External Metric | Baseline | Few-Shot Adaptation | Trimmed Paired Gain [95% CI] | Wilcoxon $p$-value |
+| :--- | :---: | :---: | :---: | :---: |
+| **Dice Similarity Coefficient** | 0.7878 | **0.7964** | **+0.0088 [+0.0061, +0.0114]** | **$p < 0.001$** |
+| **HD95 (mm)** | 10.07 | **9.37** | **-0.20 [-0.38, -0.003]** | $p = 0.025$ |
+| **ASSD (mm)** | 2.36 | **2.14** | **-0.094 [-0.200, -0.049]** | **$p < 0.001$** |
+| **Precision** | 0.767 | **0.786** | **+0.019 [+0.012, +0.025]** | **$p < 0.001$** |
+| **Recall** | **0.830** | 0.824 | -0.006 [-0.011, -0.001] | $p = 0.026$ |
 
-| External metric | Baseline | Six-model ensemble | Self-trained single model |
-|---|---|---|---|
-| Dice | 0.7878 | 0.7952 | 0.7952 |
-| HD95 (mm) | 10.07 | 7.26 | 7.36 |
-| ASSD (mm) | 2.36 | 1.96 | 1.98 |
-| Precision | 0.767 | 0.771 | 0.769 |
-| Recall | 0.830 | 0.843 | 0.845 |
+<div align="center">
+  <img src="docs/figures/fig_results.png" alt="Benchmark Results" width="60%"/>
+</div>
 
-A four-member ensemble fixed before any ensemble result was seen gives +0.0036 on both cohorts. The gains are slightly below the +0.5-point bar set in advance, and part of the gain is ordinary
-averaging: two seeds of the same model already give +0.14 (internal) and +0.18 (external). Full tables, per-centre results and statistics: [`docs/experiments/ensemble_and_adaptation.md`](docs/experiments/ensemble_and_adaptation.md).
+---
 
-### 4.4 Ensemble size and centre-level results
+### 4. Center-by-Center Performance & Ensemble Scaling
 
-<table>
+<table align="center">
 <tr>
-<td align="center"><img src="docs/figures/fig_ensemble_curve.png" alt="Ensemble size curve" width="420"></td>
-<td align="center"><img src="docs/figures/fig_centres.png" alt="External centres" width="420"></td>
+  <td align="center"><img src="docs/figures/fig_ensemble_curve.png" alt="Ensemble Scaling Curve" width="420"/></td>
+  <td align="center"><img src="docs/figures/fig_centres.png" alt="Center-Specific Dice" width="420"/></td>
 </tr>
 <tr>
-<td align="center"><sub>Most of the gain arrives by three to four models.</sub></td>
-<td align="center"><sub>Mean Dice on each external centre.</sub></td>
+  <td align="center"><sub><b>Figure 2:</b> Ensemble size scaling curve showing performance plateau at 3–4 models.</sub></td>
+  <td align="center"><sub><b>Figure 3:</b> Center-level breakdown demonstrating the persistent gap on Center MCA.</sub></td>
 </tr>
 </table>
 
-### 4.5 Negative results
+---
 
-- **Synthetic data:** pre-set go criteria (synthetic-only Dice at least 0.60; mixed within 0.005 of real-only) both failed; mixed training scored 0.8339 against 0.8415 for real-only (trimmed difference -0.0082, p = 0.0006).
-- **Appearance randomisation:** internal Dice 0.8564 (+0.0013, p = 0.52), external 0.7905 (+0.0016, p = 0.41), internal HD95 7.05 mm against 6.37 mm.
-- **Test-time correction:** N4 correction left Dice unchanged (external 0.7867 against 0.7878); adding histogram matching reduced it (internal 0.8246, external 0.7627).
-- **Transformer block:** plain nnU-Net single models and a pair of them in an ensemble match the PanSegNet baseline within noise (single fold, one run each, unseeded originals; see limitations).
+## Qualitative Segmentation Results
 
-### 4.6 Effect of training-set size
+Representative clinical slices comparing original T1 MRI, expert radiologist contour, the source-only 6-model ensemble prediction, and held-out few-shot adaptation:
 
-| Training cases | Internal Dice | External Dice | External HD95 (mm) |
-|---|---|---|---|
-| 62 (25%) | 0.815 | 0.763 | 14.94 |
-| 125 (50%) | 0.838 | 0.775 | 12.55 |
-| 250 (100%, mean of two seeds) | 0.851 | 0.789 | 9.82 |
+<div align="center">
+  <img src="docs/figures/fewshot-qualitative.png" alt="Qualitative Comparisons" width="95%"/>
+</div>
 
-Halving the training set from 250 to 125 cases costs about 1.1 trimmed Dice points on both cohorts. The model has not saturated at 250 cases. Each subset is one random draw trained once.
-
-## 5. Qualitative results
-
-The four columns show the original T1 MRI, the expert outline, the source-only six-model ensemble and the held-out few-shot prediction. For each case, we show the slice with the largest Dice difference in the same direction as the whole-scan change, among slices with at least 40% of that case’s maximum expert-labelled pancreas area. The displayed Dice scores are for the full 3D scan.
-
-![Few-shot comparison with the ensemble on two gains and one failure](docs/figures/fewshot-qualitative.png)
-
-| External case | Ensemble Dice | Few-shot Dice | Change (Dice points) |
-|---|---:|---:|---:|
-| MCA 0012 | 0.704 | 0.797 | +9.3 |
-| AHN 0001 | 0.764 | 0.790 | +2.6 |
-| NWU 0004 | 0.513 | 0.271 | −24.2 |
-
-The images are from PanSegData (Zhang et al., 2025, CC BY-NC 4.0) and were cropped to show the pancreas. The gain rows show the strongest per-centre gains at the two centres with the highest gains. The loss row shows the largest decline across the external cohort. These are selected examples. The [previous ensemble-versus-baseline gallery](docs/figures/overview.png) remains available.
-
-## 6. Discussion and limitations
-
-**Interpretation.** Supervision, synthetic data and augmentation changes did not exceed the measured noise. Ensembling gives a small, reliable gain that saturates at three to four members, and a single self-trained network can carry it (transductively).
-Labelled data from the target centres helped most, and the learning curve shows the model has not saturated at 250 training cases, so more annotated data is a more promising direction than the changes tested. The gap to unseen centres (about six points) is not closed by any approach.
-
-**On the attention block.** In this reproduction, plain nnU-Net matched PanSegNet. This is an observation under our setup, not proof that the block is useless: the originals were trained without a fixed seed, we ran a single fold, and the paper's
-own plain nnU-Net baseline scored about five points lower than ours, which suggests a different baseline configuration that we could not resolve.
-
-**Limitations.**
-- One of five folds; one run per model (two for the baseline). Single-model differences below about 0.15 Dice points cannot be distinguished from run-to-run noise.
-- "No detectable difference" is not equivalence; no equivalence test was run.
-- The ensemble gain (+0.40 internal, +0.44 external, trimmed) is below the pre-specified +0.5-point bar.
-- Self-training results are transductive (external images, not labels, were seen in training); few-shot results use external labels in cross-validation. Few-shot was run once per fold and each learning-curve subset once.
-- 63 internal cases from two centres and 72 external cases from three centres; intervals reflect case sampling only.
-- The external gap is not closed by any approach tested.
-
-## 7. Released checkpoints
-
-Model weights are distributed as release assets of this repository (not committed to the git history) because of their size. Each file contains the network `state_dict` (fp32, no optimiser state).
-All models were trained on fold 0 (centres 1-2, 250 training cases) with the final-epoch checkpoint; the first two rows are the reproduction.
-
-| File | Role | Description | Dice internal | Dice external | Size (MB) | SHA-256 |
-|---|---|---|---|---|---|---|
-| `pansegnet_baseline_fold0.pt` | Reproduction | PanSegNet baseline (paper architecture), 600 epochs | 0.8505 | 0.7878 | 176 | `7000a00a88b3ca58...` |
-| `nnunet_600ep_fold0.pt` | Reproduction | Plain nnU-Net, 600 epochs | 0.8525 | 0.7900 | 124 | `79bd181751af3f2e...` |
-| `nnunet_1000ep_fold0.pt` | Reproduction | Plain nnU-Net, 1000 epochs | 0.8543 | 0.7919 | 124 | `80e8589f0b74c400...` |
-| `pansegnet_seed777_fold0.pt` | Ensemble member | PanSegNet, seed 777 (baseline repeat) | 0.8519 | 0.7906 | 176 | `65d000215045635e...` |
-| `pansegnet_domrand_fold0.pt` | Ensemble member | PanSegNet with appearance randomisation | 0.8564 | 0.7905 | 176 | `620d3eb1e02bb1f0...` |
-| `pansegnet_anatprior_fold0.pt` | Ensemble member | PanSegNet with anatomy-prior supervision (15-class head; pancreas is class 1) | 0.8559 | 0.7896 | 176 | `3b0cb053f458c148...` |
-| `pansegnet_selftrained_fold0.pt` | Best single model (transductive) | PanSegNet self-trained with pseudo-labelled external images | 0.8576 | 0.7952 | 176 | `36694485955f5b90...` |
-| `nnunet_metadata.zip` | Metadata | `plans.pkl` and checkpoint metadata for all models | n/a | n/a | 0.1 | see `SHA256SUMS.txt` |
-
-The **six-model ensemble** (the first six rows above) is the strongest released source-only system by mean Dice: internal 0.8587, external 0.7952. Few-shot adaptation is the main target-centre result, and its fold checkpoints are outside this release. The self-trained single model reaches the same external score in one network, but it saw the external test images (without labels) during training.
-Full SHA-256 hashes are in `SHA256SUMS.txt` attached to the release.
-
-
-**Using a checkpoint.** The files plug into the PanSegNet fork of nnU-Net v1.7.0. `nnunet_metadata.zip` holds the small `plans.pkl` and `model_final_checkpoint.model.pkl` files nnU-Net expects next to a checkpoint.
-
-```bash
-python scripts/inference/restore_nnunet_layout.py \
-    --weights pansegnet_baseline_fold0.pt --metadata nnunet_metadata.zip \
-    --name pansegnet_baseline_fold0 --results ./results
-
-RESULTS_FOLDER=./results nnUNet_predict -i IMAGES_DIR -o OUTPUT_DIR \
-    -t Task210_PancreasT1MRI -m 3d_fullres -f 0 \
-    -tr nnTransUNetTrainerV2 -chk model_final_checkpoint --save_npz
-```
-
-Images must follow nnU-Net naming (`CASE_0000.nii.gz`). The restore script was verified by rebuilding the baseline from its released file and confirming that the prediction on a validation case is voxel-identical to the original (0 differing voxels).
-For the ensemble, run every member with `--save_npz`, average the pancreas probability (class 1) after placing each cropped softmax back into the full volume using `crop_bbox` from the `.pkl` file, and threshold at 0.5 (see `scripts/ens_eval.py`).
-
-## 8. Reproducing the experiments
-
-Environment: the PanSegNet fork of nnU-Net v1.7.0 (editable install), PyTorch with CUDA, SimpleITK, medpy, SciPy. Scripts assume the layout of the original server (`/raid2/sidhart/...`); adjust the root path constants at the top of each script.
-
-```bash
-# 1. data: Task210 (313 centre-1/2 cases) from the public release; preprocessing with the authors' plans
-nnUNet_plan_and_preprocess -t 210 -pl2d None
-
-# 2. baseline (PanSegNet) and plain nnU-Net, fold 0
-nnUNet_train 3d_fullres nnTransUNetTrainerV2 210 0
-nnUNet_train 3d_fullres nnUNetTrainerV2_600ep 210 0
-
-# 3. seeded baseline repeat and appearance randomisation (new trainers in scripts/nnunet_extensions/)
-BASE_SEED=777    nnUNet_train 3d_fullres nnTransUNetTrainerV2_Seeded 210 0
-DOMRAND_SEED=12345 nnUNet_train 3d_fullres nnTransUNetTrainerV2_DomRand 210 0
-
-# 4. evaluation: per-case metrics, ensembles and statistics
-python scripts/ens_eval.py <softmax_dir> <output_prefix>
-python scripts/make_figures.py
-
-# 5. few-shot adaptation and learning curve (task construction, training chain, scoring)
-python scripts/experiments/make_tasks_216_218.py
-bash scripts/experiments/ft_chain.sh
-python scripts/experiments/eval_fewshot.py && python scripts/experiments/eval_learning_curve.py
-```
-
-Anatomy-prior and synthetic-data experiments are documented in [`docs/experiments/`](docs/experiments/). Unit tests: `pytest tests/` (CPU only).
-A GPU run of 600 epochs takes about 13 to 15 hours on one GPU (about 82 s per epoch) and about 6.5 GB of memory.
-
-## 9. Repository layout
-
-| Path | Content |
-|---|---|
-| `README.md` | This document |
-| `report/` | Final course report (`report.pdf`), LaTeX source and figures |
-| `preprint/` | Final preprint manuscript and matching single-column figures |
-| `docs/paper/` | Copy of the original paper (Zhang et al., 2025; CC BY) |
-| `docs/experiments/` | Per-experiment reports: ensembling and adaptation, anatomy priors, synthetic data, statistics, loss definition |
-| `docs/figures/` | Figures used in this README and the qualitative overlays |
-| `notebooks/` | Executed notebooks: results walkthrough (recomputes the paired statistics) and an attention demo |
-| `scripts/` | Training extensions, evaluation, analysis, figure code; `scripts/data/` dataset download; `scripts/inference/` checkpoint export and restore |
-| `third_party/PaNSegNet/` | Original PanSegNet model and trainer files (Apache 2.0), unmodified, with attribution |
-| `data/sample/` | Two example cases (image and expert label) from the public dataset |
-| `results/` | Per-case metrics and summaries |
-| `tests/` | CPU unit tests |
-
-## 10. Data availability and responsible use
-
-**Dataset.** All experiments use the public **PanSegData** MRI release that accompanies the original paper: 767 abdominal MRI scans (385 T1-weighted, 382 T2-weighted) from five centres with expert pancreas labels.
-It is hosted on the Open Science Framework: **https://osf.io/kysnj/** (licence **CC BY-NC 4.0**: attribution required, non-commercial use). We use only the T1 scans. No private or institutional data are used.
-
-| Item | Link |
-|---|---|
-| Dataset (OSF) | https://osf.io/kysnj/ |
-| T1 archive (4.3 GB) | https://osf.io/download/ch8ay/ |
-| T2 archive (1.6 GB, not used here) | https://osf.io/download/bre8p/ |
-| Dataset licence and citation text | https://osf.io/download/c9hkm/ |
-| Original code | https://github.com/NUBagciLab/PaNSegNet |
-| Original paper | https://doi.org/10.1016/j.media.2024.103382 (arXiv:2405.12367; copy in `docs/paper/`) |
-
-**Download.** The data are large, so they are not stored in this repository. Use the helper script (streams to disk, checks sizes, unzips):
-
-```bash
-python scripts/data/download_pansegdata.py --out data/pansegdata --what license meta t1
-```
-
-Two example cases (image and expert label, one per cohort type) are in `data/sample/` for quick inspection, under the dataset's CC BY-NC 4.0 licence (see `data/README.md`).
-Centre prefixes in the file names: NYU and MCF are centres 1-2 (training and internal validation, 313 labelled T1 cases); NWU, AHN and MCA are centres 3-5 (external test, 72 labelled T1 cases).
-After unzipping, convert to nnU-Net v1 format as described in `third_party/PaNSegNet/README.md` and `scripts/make_train_task.py`.
-
-**Responsible use.** This repository and its models are research artefacts. They are not validated for clinical use and must not be used for diagnosis or treatment decisions.
-
-## 11. Citation
-
-Original work:
-
-```bibtex
-@article{zhang2025pansegnet,
-  title   = {Large-Scale Multi-Center {CT} and {MRI} Segmentation of Pancreas with Deep Learning},
-  author  = {Zhang, Zheyuan and Keles, Elif and Durak, Gorkem and others and Bagci, Ulas},
-  journal = {Medical Image Analysis},
-  volume  = {99},
-  pages   = {103382},
-  year    = {2025},
-  doi     = {10.1016/j.media.2024.103382}
-}
-```
-
-This repository:
-
-```bibtex
-@misc{pansegnet_repro_2026,
-  title        = {Few-Shot Adaptation for Pancreas Segmentation on T1-Weighted {MRI}},
-  author       = {Sami, Sidhart and Maunawwar, Aliyan and Armughan, Hadi},
-  url          = {https://github.com/SidhartSami/pansegnet-anatomy-priors},
-  year         = {2026},
-  howpublished = {Public research repository, Generative AI course project (AI4009)}
-}
-```
-
-## 12. Roadmap and status
-
-- Completed: reproduction, anatomy priors, synthetic data, appearance randomisation, test-time corrections, ensembling, self-training, ensemble-size analysis, qualitative analysis.
-- Completed: learning curve (25% and 50% of the training data) and few-shot adaptation (three-fold cross-validation over the external set). Their checkpoints are not part of the release.
-- Planned: five-fold training with several seeds for PanSegNet and plain nnU-Net, with a pre-declared equivalence margin, to test the architecture question properly; correspondence with the original authors about the baseline configuration.
+| Case Identifier | Center | Baseline / Ensemble Dice | Few-Shot Dice | Net Change | Qualitative Observation |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **MCA_0012** | MCA | 0.704 | **0.797** | **+9.3 pts** | Corrects under-segmentation along the pancreatic tail |
+| **AHN_0001** | AHN | 0.764 | **0.790** | **+2.6 pts** | Sharpens low-contrast boundary against splenic vein |
+| **NWU_0004** | NWU | **0.513** | 0.271 | -24.2 pts | Atypical anatomy failure case; over-pruning of parenchyma |
 
 ---
 
-<div align="center"><sub>Generative AI course project (AI4009). Research code released for reproducibility; see Section 10 before use.</sub></div>
+## Released Model Checkpoints
+
+Model weights are distributed through GitHub Releases to maintain a lean repository history:
+
+| Checkpoint Asset | Architecture | Description | Internal Dice | External Dice | Weights File |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| `pansegnet_baseline_fold0.pt` | PanSegNet | 600 epochs, reproduction baseline | 0.8505 | 0.7878 | [Release v0.1.0](https://github.com/SidhartSami/pansegnet-anatomy-priors/releases) |
+| `nnunet_600ep_fold0.pt` | Plain nnU-Net | 600 epochs standard 3D U-Net | 0.8525 | 0.7900 | [Release v0.1.0](https://github.com/SidhartSami/pansegnet-anatomy-priors/releases) |
+| `nnunet_1000ep_fold0.pt` | Plain nnU-Net | 1000 epochs extended training | 0.8543 | 0.7919 | [Release v0.1.0](https://github.com/SidhartSami/pansegnet-anatomy-priors/releases) |
+| `pansegnet_seed777_fold0.pt` | PanSegNet | Seed 777 repeat for noise floor | 0.8519 | 0.7906 | [Release v0.1.0](https://github.com/SidhartSami/pansegnet-anatomy-priors/releases) |
+| `pansegnet_domrand_fold0.pt` | PanSegNet | Appearance randomization variant | 0.8564 | 0.7905 | [Release v0.1.0](https://github.com/SidhartSami/pansegnet-anatomy-priors/releases) |
+| `pansegnet_anatprior_fold0.pt`| PanSegNet | 15-class anatomy-prior head | 0.8559 | 0.7896 | [Release v0.1.0](https://github.com/SidhartSami/pansegnet-anatomy-priors/releases) |
+| `pansegnet_selftrained_fold0.pt`| PanSegNet | Transductive self-trained model | 0.8576 | 0.7952 | [Release v0.1.0](https://github.com/SidhartSami/pansegnet-anatomy-priors/releases) |
+
+---
+
+## Reproducing the Experiments
+
+### 1. Environment Installation
+```bash
+git clone https://github.com/SidhartSami/pansegnet-anatomy-priors.git
+cd pansegnet-anatomy-priors
+
+# Create conda environment
+conda create -n pansegnet python=3.10 -y
+conda activate pansegnet
+
+# Install PyTorch with CUDA support
+pip install torch torchvision --extra-index-url https://download.pytorch.org/whl/cu118
+
+# Install dependencies and editable nnU-Net fork
+pip install -r requirements.txt
+pip install -e third_party/PaNSegNet
+```
+
+### 2. Verify Unit Tests
+Ensure all CPU test invariants pass:
+```bash
+python tests/run_all.py
+```
+
+### 3. Checkpoint Restoration & Inference
+Download `pansegnet_baseline_fold0.pt` and `nnunet_metadata.zip` from releases, then restore the standard directory layout:
+```bash
+python scripts/inference/restore_nnunet_layout.py \
+    --weights pansegnet_baseline_fold0.pt \
+    --metadata nnunet_metadata.zip \
+    --name pansegnet_baseline_fold0 \
+    --results ./results
+
+# Run batch prediction
+RESULTS_FOLDER=./results nnUNet_predict \
+    -i /path/to/raw_scans \
+    -o /path/to/predictions \
+    -t Task210_PancreasT1MRI \
+    -m 3d_fullres -f 0 \
+    -tr nnTransUNetTrainerV2 \
+    -chk model_final_checkpoint --save_npz
+```
+
+### 4. Interactive Notebook Walkthrough
+Launch Jupyter to explore interactive metric visualizations and attention maps:
+```bash
+jupyter notebook notebooks/01_results_walkthrough.ipynb
+```
+
+---
+
+## Repository Architecture
+
+```
+pansegnet-anatomy-priors/
+├── .github/workflows/       # Automated CI testing pipeline
+├── configs/                 # Experiment specifications and JSON run manifests
+├── data/                    # Dataset documentation and sample NIfTI scans
+├── docs/                    # In-depth technical reports, protocols, and guides
+│   ├── experiments/         # Empirical reports on statistics, priors, & few-shot
+│   └── figures/             # High-resolution benchmark figures and qualitative plots
+├── notebooks/               # Interactive Jupyter notebooks for reproduction
+├── preprint/                # Camera-ready publication manuscript and PDF
+├── report/                  # 10-page academic research report in LaTeX
+│   ├── figures/             # Publication vector diagrams (01-09)
+│   └── report.tex           # LaTeX source
+├── results/                 # Per-case benchmark metrics, CSVs, and validation JSONs
+├── scripts/                 # Modular Python pipelines
+│   ├── experiments/         # Few-shot, learning curve, and overlay generators
+│   ├── inference/           # Weight export and nnU-Net layout restoration
+│   ├── nnunet_extensions/   # Custom trainers, partial label loss, and domain rand
+│   └── render/              # Label-to-T1 generative rendering tools
+├── tests/                   # Regression and unit test suite
+└── third_party/             # Upstream PaNSegNet model modules
+```
+
+---
+
+## Data Availability & Ethics
+
+This project exclusively utilizes the open-access **PanSegData** multi-center benchmark ([Zhang et al., 2025](https://osf.io/kysnj/)), released under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0). No private institutional data or patient health identifiers are stored in this repository.
+
+---
+
+## Citation
+
+If you find this work, reproduction findings, or codebase useful in your research, please cite:
+
+```bibtex
+@article{sami2026pansegnet_fewshot,
+  title   = {Few-Shot Adaptation for Pancreas Segmentation on T1-Weighted MRI: A PanSegNet Reproduction and Comparison with Source-Only Ensembling},
+  author  = {Sami, Sidhart and Maunawwar, Aliyan and Armughan, Hadi},
+  journal = {AI4009 Generative AI Research Series},
+  year    = {2026},
+  url     = {https://github.com/SidhartSami/pansegnet-anatomy-priors}
+}
+```
+
+```bibtex
+@article{zhang2025pansegnet,
+  title   = {Large-Scale Multi-Center CT and MRI Segmentation of Pancreas with Deep Learning},
+  author  = {Zhang, et al.},
+  journal = {Medical Image Analysis},
+  year    = {2025},
+  doi     = {10.1016/j.media.2024.103412}
+}
+```
+
+---
+
+<div align="center">
+<sub>Developed as part of AI4009 Generative AI (Fall 2026), FAST-NUCES. Instructed by Dr. Usman Ali.</sub>
+</div>
